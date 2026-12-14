@@ -8,6 +8,7 @@ Deux jeux gratuits et libres dans une même application : **Les tubes** (tri de 
 - Le circuit contient 7 doses au maximum (puis 6, puis 5 aux niveaux élevés), et plus il est rempli, plus le liquide ralentit.
 - 4 doses identiques complètent un tube. Complétez-les tous.
 - Au fil des niveaux : couleurs cachées, tubes à couleur imposée, tubes de 3 et 5 doses.
+- Ne secouez pas le téléphone trop fort : les tubes sont en verre.
 
 ## La bille
 - Penchez le téléphone (ou glissez le doigt) pour faire rouler la bille. Deux tours par course.
