@@ -106,7 +106,7 @@ function makeLevel(n){
 }
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
-const VERSION=2,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=3,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=29,JW=44,JH=132;
@@ -241,13 +241,24 @@ function tubeView(){
 const texts={};
 function lockTex(n){if(!texts[n]){const c=document.createElement('canvas');c.width=96;c.height=160;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.font='56px system-ui';x.fillText('🔒',48,52);x.font='700 54px system-ui';x.fillText(n,48,120);texts[n]=new T.CanvasTexture(c);}return texts[n];}
 let streams=[];
+let push=0,lastDraw=0;
+const sway=[],LEAN=.17;
+addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;
+  if(a&&a.x!=null)push=Math.max(-LEAN,Math.min(LEAN,-a.x*.035));});
+function swing(dt){
+  while(sway.length<state.jars.length)sway.push({s:0,v:0});
+  sway.forEach((w,i)=>{w.v+=((push-w.s)*(55+i%5*6)-w.v*4)*dt;w.s=Math.max(-LEAN*1.3,Math.min(LEAN*1.3,w.s+w.v*dt));});
+}
+const lean=(i,y)=>(sway[i]?sway[i].s:0)*Math.max(0,y-box(i).y);
 function draw(now){
   const t=now/1000;
+  swing(Math.min(.04,(now-lastDraw)/1000));lastDraw=now;
   while(views.length<state.jars.length)views.push(tubeView());
   views.forEach((v,i)=>{
     const j=state.jars[i];v.root.visible=!!j;if(!j)return;
-    const a=box(i),base=V(a.cx,a.y+JH);v.root.position.copy(base);
-    if(shake.i===i&&now<shake.t)v.root.position.x+=Math.sin(now/25)*4;
+    const a=box(i),base=V(a.cx,a.y+JH),sk=sway[i].s;
+    if(shake.i===i&&now<shake.t)base.x+=Math.sin(now/25)*4;
+    v.root.matrixAutoUpdate=false;v.root.matrix.set(1,-sk,0,base.x+sk*JH, 0,1,0,base.y, 0,0,1,0, 0,0,0,1);v.root.matrixWorldNeedsUpdate=true;
     const locked=j.lock>state.done;
     v.wall.material=v.bottom.material=locked?LOCKED:GLASS;
     v.label.visible=locked;if(locked){const tx=lockTex(j.lock-state.done);if(v.label.material.map!==tx){v.label.material.map=tx;v.label.material.needsUpdate=true;}}
@@ -275,9 +286,9 @@ function draw(now){
     const hi=Math.min(end,d.p-d.in*GAP),lo=Math.max(0,d.p-N*GAP);
     if(hi<=lo)continue;
     const pos=u=>{
-      if(u<d.U){const f=u/d.U;return V(a.cx,a.ty+d.U-u,z*f);}
+      if(u<d.U){const f=u/d.U,y=a.ty+d.U-u;return V(a.cx+lean(d.from,y),y,z*f);}
       if(d.to===null||u<d.U+d.R)return smooth(a.port+u-d.U,z);
-      const b=box(d.to),f=Math.min(1,(u-d.U-d.R)/d.D);return V(b.cx,b.ty+d.D*f,z*(1-f));};
+      const b=box(d.to),f=Math.min(1,(u-d.U-d.R)/d.D);const y=b.ty+d.D*f;return V(b.cx+lean(d.to,y),y,z*(1-f));};
     const n=Math.max(2,Math.ceil((hi-lo)/7)),pts=[];
     for(let k=0;k<=n;k++){const u=lo+(hi-lo)*k/n,p=pos(u);p.y+=Math.sin(u/11-t*9)*.9;pts.push(p);}
     const m=mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),n*2,9,12,false),LIQ[d.c]);streams.push(m);
