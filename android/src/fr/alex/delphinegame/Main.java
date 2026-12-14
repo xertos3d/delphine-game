@@ -19,6 +19,7 @@ public class Main extends Activity {
     web.getSettings().setTextZoom(100);
     web.addJavascriptInterface(this, "Android");
     setContentView(web);
+    getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); // l'écran reste allumé pendant la course
     load();
   }
   // la version téléchargée ne sert que si elle est plus récente que celle de l'APK
@@ -61,6 +62,11 @@ public class Main extends Activity {
         runOnUiThread(new Runnable() { public void run() { load(); } });
       } catch (Exception e) { tell("Pas de connexion, réessayez."); }
     } }).start();
+  }
+  @Override public void onBackPressed() {
+    web.evaluateJavascript("window.goBack ? goBack() : false", new android.webkit.ValueCallback<String>() {
+      public void onReceiveValue(String v) { if (!"true".equals(v)) finish(); }
+    });
   }
   @Override protected void onPause() { super.onPause(); web.onPause(); }
   @Override protected void onResume() { super.onResume(); web.onResume(); }
