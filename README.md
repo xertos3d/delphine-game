@@ -1,6 +1,6 @@
 # Delphine Game
 
-Deux jeux gratuits et libres dans une même application : **Les tubes** (tri de liquides colorés) et **La bille** (course en penchant le téléphone).
+Trois jeux gratuits et libres dans une même application : **Les tubes** (tri de liquides colorés), **La bille** (course en penchant le téléphone) et **La course de l'incroyable** (régate à la voile).
 
 ## Les tubes
 - Touchez un tube : sa couleur du dessus part dans le circuit.
@@ -15,6 +15,13 @@ Deux jeux gratuits et libres dans une même application : **Les tubes** (tri de 
 - Vue du dessus avec tout le plateau, ou vue derrière la bille (bouton « Vue »).
 - Cinq circuits, dont Le Plateau et La Lagune, des trous, des sauts et des bonus. Chacun choisit sa couleur. Seul contre un robot, ou à deux.
 - À deux : tapez le même mot de salon sur les deux téléphones. Le jeu passe par le serveur public `broker.emqx.io` : n'importe qui connaissant le mot peut voir le salon, utilisez un prénom seulement.
+
+## La course de l'incroyable
+- Régate en monocoque : réglez la grand-voile, le foc et le gouvernail.
+- Vent venant d'en haut, irrégulier, avec des risées visibles sur l'eau. Vitesse affichée en nœuds.
+- Départ au compte à rebours, bouée au vent à laisser à bâbord, porte et arrivée ; 1 ou 2 tours.
+- Règles de priorité simplifiées (10, 11, 12, 13, 18, 31) avec tours de pénalité.
+- Seul contre deux robots, ou en ligne jusqu'à 6 avec le même mot de salon (même serveur public, mêmes précautions que ci-dessus).
 
 ## Jouer
 Ouvrez `index.html` dans un navigateur, ou installez l'application Android.
