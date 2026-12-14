@@ -69,6 +69,7 @@ h2{font-size:28px}
 .milieu{display:grid;align-content:end;justify-items:center;gap:2px;font-size:13px;min-width:0}
 .milieu p{margin:0}.milieu p span{color:#9fc3e0;font-weight:400}
 #vgite{color:#ff8a80;height:17px}
+#vpen{position:absolute;top:126px;left:8px;width:132px;height:206px;border-radius:14px;border:2px solid var(--line)}
 #vview{font:600 13px system-ui,sans-serif;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:4px 14px}
 .barre{position:relative;width:100%;height:52px;border-radius:26px;background:#0d1b2a;border:2px solid var(--line);touch-action:none;display:flex;justify-content:space-between;align-items:center;padding:0 14px;color:#9fc3e0}
 .barre i{position:absolute;top:2px;width:44px;height:44px;border-radius:50%;background:#f4f4ee;border:3px solid #e0454f}
@@ -123,6 +124,7 @@ h2{font-size:28px}
 <div class="texte">
 <p><b>Commandes.</b> À gauche la grand-voile, à droite le foc : montez le curseur pour <b>border</b> (tendre), descendez pour <b>choquer</b>. En bas le gouvernail, qui revient droit quand vous le lâchez.</p>
 <p><b>Réglage.</b> Près du vent : voiles bordées. Vent arrière : voiles choquées. Si la voile faseye, bordez. Trop de gîte : choquez. On ne peut pas avancer face au vent : tirez des bords. Les taches sombres sont des risées.</p>
+<p><b>Penons du foc.</b> Les deux à l’horizontale : bien réglé. Le penon au vent se lève : bordez (ou abattez). Le penon sous le vent tombe : choquez.</p>
 <p><b>Parcours.</b> Départ au coup de corne, bouée orange laissée à bâbord (à votre gauche), puis porte jaune ou arrivée.</p>
 <p><b>Priorités.</b> Bâbord laisse passer tribord (10). Au même bord, le bateau au vent s'écarte (11), celui qui rattrape aussi (12). Qui vire de bord s'écarte (13). À la bouée, laissez la place à l'intérieur (18). Faute : 2 tours. Bouée touchée : 1 tour (31). Ces règles sont simplifiées.</p>
 </div><button id="vrok" class="go">Compris</button></div>
@@ -130,7 +132,7 @@ h2{font-size:28px}
 <div class="haut"><div><small id="vrang"></small><small id="vtemps"></small></div>
 <div class="vitesse"><b id="vvit">0.0</b><small>nœuds</small></div>
 <div><small>Vent <span id="vvent"></span></small><span class="cadran"><i id="vgirouette">↓</i></span></div></div>
-<div id="vallure"></div><div id="vcap"></div><div id="vinfo" hidden role="status"></div>
+<canvas id="vpen" aria-label="Penons du foc et angle de gîte"></canvas><div id="vallure"></div><div id="vcap"></div><div id="vinfo" hidden role="status"></div>
 <div class="bas">
 <div class="colonne"><small>G-voile</small><div id="sgv" class="rail" role="slider" aria-label="Tension de la grand-voile"><i id="kgv"></i></div></div>
 <div class="milieu"><p><span>G-voile</span> <b id="tgv"></b></p><p><span>Foc</span> <b id="tfoc"></b></p><p id="vgite"></p>
@@ -247,7 +249,7 @@ function makeLevel(n){
 }
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
-const VERSION=9,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=10,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
@@ -1356,9 +1358,9 @@ function dessiner(dt){
   const haut=mode==='course'?92:0,bas=mode==='course'?186:0,libre=H-haut-bas;
   let z,cx,cy;
   if(view==='tout'&&mode==='course'){z=Math.min(W/190,libre/290);cx=0;cy=-86;}
-  else{z=mode==='course'?Math.max(3.4,W/92):2.6;
+  else{z=mode==='course'?Math.max(5,W/62):2.6;
     if(me){const c=cible(me),dx=c.x-me.x,dy=c.y-me.y,n=Math.hypot(dx,dy)||1,av=Math.min(n,20);
-      cam.x+=(me.x+dx/n*av*.6-cam.x)*Math.min(1,dt*2.5);cam.y+=(me.y+dy/n*av-cam.y)*Math.min(1,dt*2.5);}
+      cam.x+=(me.x+dx/n*av*.3-cam.x)*Math.min(1,dt*2.5);cam.y+=(me.y+dy/n*av-cam.y)*Math.min(1,dt*2.5);}
     cx=cam.x;cy=cam.y;}
   cam.z=z;const oy=haut+libre/2;
   const g=x2;g.setTransform(dpr,0,0,dpr,0,0);
@@ -1390,16 +1392,16 @@ function dessiner(dt){
   bouee(g,HAUTE,'#ff7417',3);for(const p of PORTE)bouee(g,p,'#ffd21a',2.6);bouee(g,LIGNE[0],'#e0454f',2.6);comite(g,LIGNE[1]);
   // sillages
   for(const b of boats){for(let i=1;i<b.wake.length;i++){g.strokeStyle='rgba(230,248,255,'+(i/b.wake.length*.5*clamp(b.v/3,0,1))+')';g.lineWidth=.6+(b.wake.length-i)*.09;g.beginPath();g.moveTo(b.wake[i-1].x,b.wake[i-1].y);g.lineTo(b.wake[i].x,b.wake[i].y);g.stroke();}}
-  for(const b of boats)navire(g,b,Math.max(1,30/(LONG*z)),b===me);
+  for(const b of boats)navire(g,b,mode==='course'&&view!=='tout'?1.3:Math.max(1,34/(LONG*z)),b===me);
   g.restore();
   // noms, flèche vers la bouée suivante, petite carte
   const ecranX=x=>W/2+(x-cx)*z,ecranY=y=>oy+(y-cy)*z;
   g.font='700 12px system-ui';g.textAlign='center';
-  for(const b of boats){if(b===me||!b.name)continue;const px=ecranX(b.x),py=ecranY(b.y)-Math.max(22,LONG*z*.65);g.lineWidth=3;g.strokeStyle='#0008';g.strokeText(b.name,px,py);g.fillStyle='#fff';g.fillText(b.name+(b.pena?' ⚠':''),px,py);}
+  for(const b of boats){if(b===me||!b.name)continue;const px=ecranX(b.x),py=ecranY(b.y)-Math.max(24,LONG*z*.85);g.lineWidth=3;g.strokeStyle='#0008';g.strokeText(b.name,px,py);g.fillStyle='#fff';g.fillText(b.name+(b.pena?' ⚠':''),px,py);}
   if(mode!=='course'||!me||me.fin)return;
   const c=cible(me),px=ecranX(c.x),py=ecranY(c.y);
   if(px<20||px>W-20||py<haut+10||py>H-bas-10){
-    const a=Math.atan2(py-oy,px-W/2),fx=clamp(px,28,W-28),fy=clamp(py,haut+44,H-bas-28);
+    const a=Math.atan2(py-oy,px-W/2),fy=clamp(py,haut+44,H-bas-28),fx=clamp(px,fy<345?166:28,fy<250?W-106:W-28);
     g.save();g.translate(fx,fy);g.rotate(a);g.fillStyle='#ffd21a';g.strokeStyle='#0007';g.lineWidth=2;g.beginPath();g.moveTo(16,0);g.lineTo(-8,-11);g.lineTo(-3,0);g.lineTo(-8,11);g.closePath();g.fill();g.stroke();g.restore();
     g.fillStyle='#fff';g.fillText(Math.round(Math.hypot(c.x-me.x,c.y-me.y))+' m',fx,fy+28);
   }
@@ -1424,14 +1426,24 @@ function comite(g,p){ // le bateau du comité de course
   g.fillStyle='#24384f';g.fillRect(-1.8,-1,3.6,4);g.fillStyle=race&&race.t<0?'#e0454f':'#1f9d55';g.fillRect(-3,-5,2.6,2);g.restore();
 }
 function navire(g,b,e,moi){
-  const gite=Math.min(1,(b.heel||0)/48),sous=b.awa>0?-1:1; // voiles du côté opposé au vent
+  const gite=Math.min(1,(b.heel||0)/48),incl=(b.heel||0)*D2R,sous=b.awa>0?-1:1; // voiles du côté opposé au vent
   g.save();g.translate(b.x,b.y);g.scale(e,e);g.rotate(b.h);
-  if(moi){g.strokeStyle='#ffffff66';g.lineWidth=.35;g.setLineDash([1.2,1.2]);g.beginPath();g.arc(0,0,6.6,0,TAU);g.stroke();g.setLineDash([]);}
-  g.translate(sous*gite*.5,0);
+  if(moi){g.strokeStyle='#ffffff55';g.lineWidth=.28;g.setLineDash([1.2,1.2]);g.beginPath();g.arc(0,0,6.8,0,TAU);g.stroke();g.setLineDash([]);}
+  // vague d'étrave : plus on va vite, plus elle s'ouvre
+  const vit=clamp((b.v-.8)/5,0,1);
+  if(vit>0){g.strokeStyle='rgba(235,250,255,'+(.3+vit*.6)+')';g.lineWidth=.35+vit*.35;g.lineCap='round';
+    for(const s of [-1,1]){const o=Math.sin(horloge*11+s)*.25;g.beginPath();g.moveTo(0,-5);g.quadraticCurveTo(s*(2.2+vit),-2.5,s*(2.4+vit*2.6+o),1.5+vit*3);g.stroke();}}
+  g.translate(sous*gite*.6,0);
   const coque=()=>{g.beginPath();g.moveTo(0,-4.6);g.bezierCurveTo(1.9,-2.6,2,1,1.35,3.8);g.lineTo(-1.35,3.8);g.bezierCurveTo(-2,1,-1.9,-2.6,0,-4.6);g.closePath();};
   g.save();g.translate(1,1.3);coque();g.fillStyle='#0005';g.fill();g.restore();
-  g.save();g.scale(1-gite*.22,1);coque();g.fillStyle=COULEURS[b.c];g.fill();g.strokeStyle='#fff';g.lineWidth=.3;g.stroke();
+  // la carène sort de l'eau du côté du vent
+  if(gite>.04){g.save();g.translate(-sous*gite*1.5,0);g.scale(1-gite*.2,1);coque();g.fillStyle='#7c1f26';g.fill();g.strokeStyle='#fff';g.lineWidth=.2;g.stroke();g.restore();}
+  g.save();g.scale(Math.max(.55,Math.cos(incl*1.2)),1);coque();g.fillStyle=COULEURS[b.c];g.fill();g.strokeStyle='#fff';g.lineWidth=.3;g.stroke();
   g.fillStyle='#e9d9b5';g.beginPath();g.moveTo(0,-2.9);g.bezierCurveTo(1,-1.4,1.2,.5,.9,3);g.lineTo(-.9,3);g.bezierCurveTo(-1.2,.5,-1,-1.4,0,-2.9);g.fill();g.restore();
+  // écume quand le bord sous le vent touche l'eau
+  if(gite>.4){g.fillStyle='rgba(255,255,255,.85)';for(let k=0;k<9;k++){const t=(k/9+horloge*1.7)%1;g.beginPath();g.arc(sous*(1.3+Math.sin(k*7+horloge*9)*.25),-2+t*6.5,.22+.25*(1-t)*gite,0,TAU);g.fill();}}
+  // équipiers au rappel
+  for(const y of [.7,2.1]){const x=-sous*(.5+gite*1.4);g.fillStyle='#1b2a3a';g.beginPath();g.arc(x,y,.48,0,TAU);g.fill();g.fillStyle='#ffcf9e';g.beginPath();g.arc(x-sous*gite*.4,y,.27,0,TAU);g.fill();}
   // safran et barre
   g.save();g.translate(0,3.8);g.rotate(-b.barre*.55);g.fillStyle='#333';g.fillRect(-.18,0,.36,1.5);g.fillRect(-.13,-1.6,.26,1.6);g.restore();
   const toile=(ax,ay,ang,long,faseye,teinte,bande)=>{
@@ -1443,10 +1455,65 @@ function navire(g,b,e,moi){
     g.strokeStyle='#2b2b2b';g.lineWidth=.22;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke();
   };
   const bm=b.bome||30,bj=b.bomeJ||30;
+  const tete=sous*Math.sin(incl)*10; // le haut du mât part sous le vent
+  const hune=(x,y,ang,long,teinte)=>{if(Math.abs(tete)<.6)return;const a=ang*D2R;g.beginPath();g.moveTo(x,y);g.lineTo(tete,-.8);g.lineTo(x+sous*Math.sin(a)*long,y+Math.cos(a)*long);g.closePath();g.fillStyle=teinte;g.fill();};
+  hune(0,-4.4,Math.max(8,bj),3.9,'rgba(255,255,255,.35)');
   toile(0,-4.4,Math.max(8,bj),3.9,b.etatJ==='faseye','rgba(255,255,255,.9)',null); // foc
+  hune(0,-.8,bm,5.4,'rgba(253,253,248,.6)');
   toile(0,-.8,bm,5.4,b.etat==='faseye','#fdfdf8',COULEURS[b.c]);                  // grand-voile
-  g.fillStyle='#222';g.beginPath();g.arc(0,-.8,.42,0,TAU);g.fill();
+  g.strokeStyle='#1c1c1c';g.lineWidth=.34;g.beginPath();g.moveTo(0,-.8);g.lineTo(tete,-.8);g.stroke();
+  g.fillStyle='#222';g.beginPath();g.arc(0,-.8,.42,0,TAU);g.fill();g.fillStyle='#ffd21a';g.beginPath();g.arc(tete,-.8,.32,0,TAU);g.fill();
   g.restore();
+}
+// ---------- encart : penons du foc et gîte ----------
+const pn=q('vpen'),p2=pn.getContext('2d');
+// angle d'attaque d'une voile (degrés) : bien réglée entre 13 et 27
+const attaque=(b,max)=>{const d=Math.abs(b.awa)/D2R;return d-Math.min(max,d);};
+function conseil(b,tension,max){
+  const d=Math.abs(b.awa)/D2R,a=attaque(b,max(tension));
+  if(d<18)return['face au vent','#ffcf5a'];
+  if(a<13)return tension>.97?['trop près : abattez','#ffcf5a']:[a<9?'faseye : bordez':'bordez un peu','#ffcf5a'];
+  if(a>27)return tension<.03?['✔ choquée à fond','#7dffa1']:a<34?['choquez un peu','#ffcf5a']:['trop bordée : choquez','#ff8a80'];
+  return['✔ bien réglée','#7dffa1'];
+}
+function penons(){
+  const W2=132,H2=206,r=Math.min(2,devicePixelRatio||1);
+  if(pn.width!==W2*r){pn.width=W2*r;pn.height=H2*r;}
+  const g=p2;g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W2,H2);
+  g.fillStyle='rgba(8,36,59,.9)';g.fillRect(0,0,W2,H2);
+  g.textAlign='center';g.font='700 11px system-ui';g.fillStyle='#9fc3e0';g.fillText('PENONS DU FOC',W2/2,14);
+  // le foc et son guindant
+  g.beginPath();g.moveTo(14,108);g.quadraticCurveTo(30,58,46,20);g.quadraticCurveTo(100,62,124,104);g.closePath();g.fillStyle='#eef3f7';g.fill();g.strokeStyle='#4a5a6a';g.lineWidth=1.5;g.stroke();
+  const d=Math.abs(me.awa)/D2R,a=attaque(me,focMax(me.j)),tribord=me.awa>0;
+  const etatVent=a<13?'leve':'ok',etatSous=d<18?'leve':a>27?'decroche':'ok';
+  const t=performance.now()/1000;
+  const brin=(x,y,couleur,etat,ph)=>{
+    g.strokeStyle=couleur;g.lineWidth=3.2;g.lineCap='round';g.beginPath();g.moveTo(x,y);
+    for(let k=1;k<=8;k++){const u=k/8;let px,py;
+      if(etat==='ok'){px=x+u*36;py=y+Math.sin(u*5-t*9+ph)*1.2*u;}
+      else if(etat==='leve'){px=x+u*20+Math.sin(t*17+u*6+ph)*5*u;py=y-u*24+Math.sin(t*23+u*9+ph)*4*u;}
+      else{px=x+u*14+Math.sin(t*8+u*5+ph)*6*u;py=y+u*22+Math.cos(t*11+u*4+ph)*5*u;}
+      g.lineTo(px,py);}
+    g.stroke();g.fillStyle='#222';g.beginPath();g.arc(x,y,2,0,TAU);g.fill();
+  };
+  const vert='#139b48',rouge='#d92f3a';
+  brin(48,52,tribord?vert:rouge,etatVent,0);   // penon au vent
+  brin(40,82,tribord?rouge:vert,etatSous,2.4); // penon sous le vent
+  g.font='600 9px system-ui';g.fillStyle='#43576b';g.textAlign='left';g.fillText('au vent',56,66);g.fillText('sous le vent',50,98);
+  const [txt,col]=conseil(me,me.j,focMax);g.textAlign='center';g.font='700 11px system-ui';g.fillStyle=col;g.fillText(txt,W2/2,122);
+  // le voilier vu de l'arrière, avec sa gîte
+  const gite=me.heel||0,ang=(tribord?-1:1)*gite*D2R,fort=gite>27;
+  g.save();g.translate(W2/2,180);
+  g.strokeStyle='#ffffff33';g.lineWidth=1;g.setLineDash([3,3]);g.beginPath();g.moveTo(0,0);g.lineTo(0,-48);g.stroke();g.setLineDash([]);
+  g.rotate(ang);
+  g.strokeStyle='#e8eef3';g.lineWidth=2;g.beginPath();g.moveTo(0,-6);g.lineTo(0,-50);g.stroke();
+  g.fillStyle='#fdfdf8';g.beginPath();g.moveTo(0,-49);g.quadraticCurveTo((tribord?-1:1)*14,-28,(tribord?-1:1)*17,-13);g.lineTo(0,-12);g.fill();
+  g.fillStyle=COULEURS[me.c];g.beginPath();g.moveTo(-20,-8);g.lineTo(20,-8);g.quadraticCurveTo(16,6,0,7);g.quadraticCurveTo(-16,6,-20,-8);g.fill();g.strokeStyle='#fff';g.lineWidth=1;g.stroke();
+  g.fillStyle='#333';g.fillRect(-1.5,7,3,13);
+  g.restore();
+  g.strokeStyle='rgba(140,215,255,.9)';g.lineWidth=2;g.beginPath();for(let x=8;x<=W2-8;x+=4){const y=180+Math.sin(x/9+t*3)*1.6;x===8?g.moveTo(x,y):g.lineTo(x,y);}g.stroke();
+  g.font='800 17px system-ui';g.textAlign='left';g.fillStyle=fort?'#ff8a80':'#fff';g.fillText(Math.round(gite)+'°',8,148);
+  g.font='600 10px system-ui';g.fillStyle='#9fc3e0';g.fillText('gîte',9,160);
 }
 // ---------- affichage des instruments ----------
 function instruments(){
@@ -1458,8 +1525,8 @@ function instruments(){
   q('vtemps').textContent=race.t<0?'−'+Math.ceil(-race.t)+' s':(me.fin||race.t).toFixed(0)+' s';
   const ordre=classement(),r=ordre.indexOf(me)+1;q('vrang').textContent=race.t<0?'Départ':r+(r===1?'er':'e')+' / '+boats.length;
   const e=etapes()[me.leg];q('vcap').textContent=me.pena?'⚠️ Pénalité : '+Math.round(Math.abs(me.tourne)/TAU*360)+'° / '+me.pena*360+'°':me.fin?'Arrivé !':me.ocs?'Repassez sous la ligne':e==='depart'?'Passez la ligne':e==='haute'?'Bouée orange, à contourner':e==='porte'?'Porte jaune':'Arrivée';
-  const texte={ok:['✔ bien réglée','#7dffa1'],faseye:['≈ faseye : bordez','#ffcf5a'],decroche:['✖ trop bordée','#ff8a80']};
-  for(const [id,k] of [['tgv',me.etat],['tfoc',me.etatJ]]){const [t,c]=texte[s<18?'faseye':k];q(id).textContent=s<18?'≈ face au vent':t;q(id).style.color=c;}
+  for(const [id,t,max] of [['tgv',me.m,bomeMax],['tfoc',me.j,focMax]]){const [txt,c]=conseil(me,t,max);q(id).textContent=txt;q(id).style.color=c;}
+  penons();
   q('vgite').textContent=me.heel>27?'Trop de gîte : choquez !':'';
 }
 function boucle(now){

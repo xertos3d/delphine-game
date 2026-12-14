@@ -19,6 +19,7 @@ Trois jeux gratuits et libres dans une même application : **Les tubes** (tri de
 ## La course de l'incroyable
 - Régate en monocoque : réglez la grand-voile, le foc et le gouvernail.
 - Vent venant d'en haut, irrégulier, avec des risées visibles sur l'eau. Vitesse affichée en nœuds.
+- Encart avec les penons du foc et l’angle de gîte.
 - Départ au compte à rebours, bouée au vent à laisser à bâbord, porte et arrivée ; 1 ou 2 tours.
 - Règles de priorité simplifiées (10, 11, 12, 13, 18, 31) avec tours de pénalité.
 - Seul contre deux robots, ou en ligne jusqu'à 6 avec le même mot de salon (même serveur public, mêmes précautions que ci-dessus).
