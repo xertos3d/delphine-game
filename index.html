@@ -275,8 +275,8 @@ function solve(start,limit=6000){
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 // chaque grille est choisie à l'avance ; chaque couleur remplit deux tubes
 // [dès le niveau, tubes à compléter, tubes vides, verrous, tubes à couleur imposée, paires de tubes 5/3, circuit, couleurs cachées]
-const PLAN=[[1,16,2,[2,4],0,0,7,0],[3,16,2,[2,4],0,0,7,1],[6,16,2,[2,4],2,0,7,1],[10,16,2,[2,5],2,1,7,1],[16,16,2,[3,6],2,1,6,1],[28,18,2,[3],2,1,6,1],[45,18,2,[4],2,1,5,1]];
-const SEEDS=[47,29,42,65,58,35,61,98,51,21,12,28,75,67,43,39,59,19,71,62,54,60,52,59,75,81,6,40,92,85,96,91,101,26,13,72,38,78,82,72,16,20,88,80,65,98,60,94,63,84,93,99,44,44,81,4,51,38,53,71,50,43,64,42,41,85,103,58,74,10,16,7,97,89,35,10,45,7,0,56,96,6,8,3,22,29,41,64,100,34,78,11,91,15,85,18,77,30,10,14];
+const PLAN=[[1,18,3,[2,4,6],0,0,7,0],[3,18,3,[2,4,6],0,0,7,1],[6,18,3,[2,4,6],2,0,7,1],[10,18,3,[2,5,7],2,1,7,1],[16,18,3,[3,6,8],2,1,6,1],[28,22,3,[3,6,9,10],2,1,6,1],[45,22,3,[4,7,9,11],2,1,5,1]];
+const SEEDS=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0];
 const plan=k=>PLAN.filter(p=>k>=p[0]).pop();
 function board(k,seed){
   const [,colors,empties,locks,reserved,pairs,belt,hidden]=plan(k),r=rng(k*1000+seed),balls=[],hues=Math.ceil(colors/2);
@@ -316,6 +316,7 @@ function boardPro(k,seed){
   if(jars.some(full))return null;
   for(let e=0;e<empties;e++)jars.push(tube([],0));
   for(const l of locks)jars.push(tube([],l));
+  while((jars.length+1)%5)jars.push(tube([],0));
   return {jars,belt:[],done:0,colors:(plain+pairs)*2};
 }
 function makeLevelPro(n){
@@ -333,30 +334,34 @@ function makeLevel(n){
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
 let pro=false;try{pro=localStorage.getItem('billes-mode')==='pro'}catch(e){}
-const VERSION=21,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=22,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
 const tall=cap=>BOT+cap*UH;
 let level=1,levelP=1,state,colors,history=[],used=false,disp=[],drops=[],base=0,shake={i:-1,t:0};
 try{level=Math.max(1,parseInt(localStorage.getItem('billes-niveau'))||1);levelP=Math.max(1,parseInt(localStorage.getItem('billes-niveau-pro'))||1)}catch(e){}
-const AMP=0,STEP=53,CX=k=>72+k*STEP,path=[],ports=[];let ROW=[],ROWS=3,LEN=0,H=584;
+const path=[],runs=[];let ROW=[],ROWS=3,LEN=0,H=584,HIDS=0;
+const LANE_L=22,LANE_R=372,HZ=5,TUN=30,PERROW=5,XV=[64,110,156,202],XVR=[326,280,234,188];
 function add(x,y){const p=path[path.length-1];if(p)LEN+=Math.hypot(x-p.x,y-p.y);path.push({x,y,s:LEN});}
-const wave=(y,x)=>y+AMP*Math.cos(2*Math.PI*(x-80)/STEP);
-function run(y,a,b,row){const d=b>a?1:-1;for(let x=a;d*(b-x)>0;x+=d){add(x,wave(y,x));const k=(x-72)/STEP;if(row>=0&&Number.isInteger(k)&&k>=0&&k<6)ports[row][k]={s:LEN,y:wave(y,x)};}add(b,wave(y,b));}
+function run(y,a,b,r){const d=b>a?1:-1,s0=LEN;for(let x=a;d*(b-x)>0;x+=d)add(x,y);add(b,y);runs[r]={s0,x0:a,x1:b,y,sEnd:LEN};}
+// ROWS rangées de sacs ; ROWS+1 tapis (le dernier file dans un tunnel, sans remonter)
 function layout(rows){
-  ROWS=rows;ROW=Array.from({length:rows},(_,r)=>30+r*180);const bottom=ROW[rows-1]+176;H=bottom+18;
-  path.length=0;ports.length=0;LEN=0;let x=12;
-  ROW.forEach((y,r)=>{ports.push([]);const end=r%2?38:370;run(y,x,end,r);x=end;});
-  run(bottom,x,12,-1);add(12,ROW[0]);
+  ROWS=rows;ROW=Array.from({length:rows+1},(_,r)=>30+r*180);H=ROW[rows]+40;
+  path.length=0;runs.length=0;LEN=0;let x=LANE_L;
+  ROW.forEach((y,r)=>{const end=r%2?LANE_L:LANE_R;run(y,x,end,r);x=end;});
+  HIDS=LEN-TUN;LEN+=TUN;path.push({x:LANE_L,y:ROW[0],s:LEN});
 }
 layout(3);
 function at(s){s=((s%LEN)+LEN)%LEN;let lo=0,hi=path.length-1;
   while(hi-lo>1){const m=lo+hi>>1;if(path[m].s<=s)lo=m;else hi=m;}
   const a=path[lo],b=path[hi],d=b.s-a.s||1,t=(s-a.s)/d;
   return[a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,-(b.y-a.y)/d,(b.x-a.x)/d];}
-function box(i){const per=Math.ceil(state.jars.length/ROWS),row=Math.floor(i/per),k=i%per,col=row%2?5-k:k,p=ports[row][col];
-  return{x:CX(col)-JW/2,y:ROW[row]+26,h:tall(state.jars[i].cap),cx:CX(col),ty:p.y,port:p.s};}
+function box(i){const row=Math.floor(i/PERROW),k=i%PERROW,right=row%2===0,tl=tall(state.jars[i].cap);
+  if(k<HZ-1){const cx=right?XV[k]:XVR[k],r=runs[row];
+    return{x:cx-JW/2,y:ROW[row]+26,w:JW,h:tl,cx,cy:ROW[row]+26+tl/2,ty:ROW[row],port:r.s0+Math.abs(cx-r.x0),hz:0,sgn:0};}
+  const sgn=right?1:-1,lane=right?LANE_R:LANE_L,open=lane-sgn*17,xf=open-sgn*tl,cy=ROW[row]+82,r=runs[row];
+  return{x:Math.min(xf,open),y:cy-JW/2,w:tl,h:JW,cx:(xf+open)/2,cy,xf,ty:lane,port:r.sEnd+82,hz:1,sgn};}
 const SPEED=340;
 let DOSE=LEN/BELT*.97,GAP=DOSE/N;
 const speed=()=>(SPEED-33*Math.max(0,doses.length-1))*LEN/2430;
@@ -369,7 +374,8 @@ function blocked(d){const head=d.p-d.U;if(head<0||(d.to!==null&&head>=d.R))retur
   return doses.some(e=>{if(e===d)return false;const s=span(e);if(!s)return false;
     const x=((at_-s[0])%LEN+LEN)%LEN;return x<s[1]-.5||(x<=s[1]+.5&&doses.indexOf(e)<doses.indexOf(d));});}
 let doses=[],lane=0;
-const floor=i=>box(i).y+box(i).h-4;
+const floor=i=>{const a=box(i);return a.hz?a.xf+a.sgn*4:a.y+a.h-4;};
+const reach=i=>Math.abs(floor(i)-box(i).ty);
 const pouring=i=>doses.some(d=>d.from===i&&d.out<N);
 const filling=i=>doses.some(d=>d.to===i);
 const busy=()=>doses.some(d=>d.to!==null||d.out<N);
@@ -377,7 +383,7 @@ function sync(){disp=state.jars.map(j=>j.b.flatMap(c=>Array(N).fill(c)));doses=[
 function accepts(i,c){const j=state.jars[i];
   return !j.done&&j.lock<=state.done&&!pouring(i)&&fits(j,c);}
 function reserve(d,i){const j=state.jars[i];
-  d.D=Math.max(1,floor(i)-j.b.length*UH-box(i).ty);d.to=i;put(j,d.c);
+  d.D=Math.max(1,reach(i)-j.b.length*UH);d.to=i;put(j,d.c);
   if(full(j)){j.done=true;j.h=0;state.done++;}}
 function tap(i){
   if(broken)return;
@@ -388,7 +394,7 @@ function tap(i){
   if(j.done||j.lock>state.done||!n||pouring(i)||filling(i)||free<1){shake={i,t:performance.now()+300};status();return;}
   history.push({state:clone(state),doses:doses.map(d=>({...d})),disp:disp.map(q=>q.slice()),used});
   for(let k=0;k<Math.min(n,free);k++){
-    const U=Math.max(1,floor(i)-(j.b.length-.5)*UH-box(i).ty);
+    const U=Math.max(1,reach(i)-(j.b.length-.5)*UH);
     doses.push({c:j.b.pop(),from:i,to:null,p:-k*DOSE,U,R:0,D:0,out:0,in:0,o:0});
   }
   reveal(j);
@@ -469,24 +475,29 @@ const CYL=new T.CylinderGeometry(RL,RL,1,32),HEMI=new T.SphereGeometry(RL,32,12,
   DISC=new T.CircleGeometry(RL,32).rotateX(-Math.PI/2),BALL=new T.SphereGeometry(1,14,10);
 function mesh(geo,mat,parent=scene,order=0){const m=new T.Mesh(geo,mat);m.renderOrder=order;parent.add(m);return m;}
 // circuit : angles arrondis en moyennant le tracé
-function smooth(s,z=0){let x=0,y=0;for(let k=-2;k<=2;k++){const p=at(s+k*5);x+=p[0];y+=p[1];}return V(x/5,y/5,z);}
+function smooth(s,z=0){let x=0,y=0;for(let k=-2;k<=2;k++){const p=at(Math.max(0,Math.min(HIDS,s+k*5)));x+=p[0];y+=p[1];}return V(x/5,y/5,z);}
 let pipe=null,beltR=1;
 const beltTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#d8c598';x.fillRect(0,0,128,128);
   for(let k=0;k<500;k++){x.fillStyle=k%2?'#c9b585':'#e6d6ae';x.fillRect(Math.random()*128,Math.random()*128,1.5+Math.random()*1.5,1.5+Math.random()*1.5);}
   x.fillStyle='#b39c68';x.fillRect(0,0,8,128);x.fillRect(120,0,8,128);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t;})();
 const BELTMAT=new T.MeshStandardMaterial({map:beltTex,roughness:.9,metalness:0,envMapIntensity:.12,side:T.DoubleSide});
-const RAILMAT=new T.MeshStandardMaterial({color:0xb9c4d0,roughness:.3,metalness:.8});
+const RAILMAT=new T.MeshStandardMaterial({color:0x5a3d22,roughness:.5,metalness:.2});
 function buildBelt(){
-  const n=Math.ceil(LEN/4),P=[],W2=15;beltR=Math.max(1,Math.round(LEN/36));
-  for(let k=0;k<n;k++)P.push(smooth(k*LEN/n,-3));
-  const pos=[],uv=[],idx=[];
-  for(let k=0;k<=n;k++){const a=P[k%n],b=P[(k+1)%n],c=P[(k+n-1)%n];let tx=b.x-c.x,ty=b.y-c.y;const l=Math.hypot(tx,ty)||1;tx/=l;ty/=l;
+  const n=Math.ceil(HIDS/4),P=[],W2=15;beltR=Math.max(1,Math.round(HIDS/36));
+  for(let k=0;k<=n;k++)P.push(smooth(k*HIDS/n,-3));
+  const pos=[],uv=[],idx=[],nrm=k=>{const a=P[k],b=P[Math.min(n,k+1)],c=P[Math.max(0,k-1)];let tx=b.x-c.x,ty=b.y-c.y;const l=Math.hypot(tx,ty)||1;return[tx/l,ty/l];};
+  for(let k=0;k<=n;k++){const a=P[k],[tx,ty]=nrm(k);
     pos.push(a.x-ty*W2,a.y+tx*W2,-3,a.x+ty*W2,a.y-tx*W2,-3);uv.push(0,k/n*beltR,1,k/n*beltR);}
   for(let k=0;k<n;k++){const a=2*k;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
   const grp=new T.Group(),bm=new T.Mesh(g,BELTMAT);bm.renderOrder=3;grp.add(bm);
-  for(const sd of[-1,1]){const pts=P.map((a,k)=>{const b=P[(k+1)%n],c=P[(k+n-1)%n];let tx=b.x-c.x,ty=b.y-c.y;const l=Math.hypot(tx,ty)||1;return new T.Vector3(a.x-ty/l*(W2+1.5)*sd,a.y+tx/l*(W2+1.5)*sd,-2);});
-    const r=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts,true),n,2.4,8,true),RAILMAT);r.renderOrder=3;grp.add(r);}
+  for(const sd of[-1,1]){const pts=P.map((a,k)=>{const [tx,ty]=nrm(k);return new T.Vector3(a.x-ty*(W2+1.5)*sd,a.y+tx*(W2+1.5)*sd,-2);});
+    const r=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts,false),n,3,8,false),RAILMAT);r.renderOrder=3;grp.add(r);}
+  // les deux bouches du tunnel : le tapis y entre et en ressort
+  const TUNM=new T.MeshStandardMaterial({color:0x6b4a2b,roughness:.8}),DARK=new T.MeshBasicMaterial({color:0x1b1209});
+  const ends=[[V(LANE_L+TUN/2,ROW[0],4),1],[V(ROWS%2?LANE_L-TUN/2+TUN:LANE_R-TUN/2,ROW[ROWS],4),0]];
+  for(const [pt] of ends){const b=new T.Mesh(new T.BoxGeometry(TUN,2*(W2+5),13),TUNM);b.position.copy(pt);b.renderOrder=9;grp.add(b);
+    const m=new T.Mesh(new T.PlaneGeometry(TUN-6,2*W2-4),DARK);m.position.set(pt.x,pt.y,pt.z+6.6);m.renderOrder=10;grp.add(m);}
   return grp;
 }
 function buildScene(){
@@ -522,9 +533,10 @@ const texts={};
 function textTex(s){if(!texts[s]){const c=document.createElement('canvas');c.width=96;c.height=160;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.font='700 110px system-ui';x.fillText(s,48,80);texts[s]=new T.CanvasTexture(c);}return texts[s];}
 function lockTex(n){if(!texts[n]){const c=document.createElement('canvas');c.width=96;c.height=160;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.font='56px system-ui';x.fillText('🔒',48,52);x.font='700 54px system-ui';x.fillText(n,48,120);texts[n]=new T.CanvasTexture(c);}return texts[n];}
 function posOf(d,u,z){const a=box(d.from);
-  if(u<d.U){const f=u/d.U,y=a.ty+d.U-u;return V(a.cx+lean(d.from,y),y,z*f);}
+  if(u<d.U){const f=u/d.U;if(a.hz)return V(a.ty-a.sgn*(d.U-u),a.cy,z*f);const y=a.ty+d.U-u;return V(a.cx+lean(d.from,y),y,z*f);}
   if(d.to===null||u<d.U+d.R)return smooth(a.port+u-d.U,z);
-  const b=box(d.to),f=Math.min(1,(u-d.U-d.R)/d.D),y=b.ty+d.D*f;return V(b.cx+lean(d.to,y),y,z*(1-f));}
+  const b=box(d.to),f=Math.min(1,(u-d.U-d.R)/d.D);
+  if(b.hz)return V(b.ty-b.sgn*d.D*f,b.cy,z*(1-f));const y=b.ty+d.D*f;return V(b.cx+lean(d.to,y),y,z*(1-f));}
 let lastClink=0;
 function clink(){try{if(!actx2||performance.now()-lastClink<70)return;lastClink=performance.now();const o=actx2.createOscillator(),g=actx2.createGain();o.type='triangle';o.frequency.value=2200+Math.random()*900;g.gain.value=.03;g.gain.setTargetAtTime(.0001,actx2.currentTime+.01,.03);o.connect(g);g.connect(actx2.destination);o.start();o.stop(actx2.currentTime+.15);}catch(e){}}
 let push=0,lastDraw=0;
@@ -535,7 +547,7 @@ function swing(dt){
   while(sway.length<state.jars.length)sway.push({s:0,v:0});
   sway.forEach((w,i)=>{w.v+=((push-w.s)*(55+i%5*6)-w.v*4)*dt;w.s=Math.max(-LEAN*1.3,Math.min(LEAN*1.3,w.s+w.v*dt));});
 }
-const lean=(i,y)=>(sway[i]?sway[i].s:0)*Math.max(0,y-box(i).y);
+const lean=(i,y)=>box(i).hz?0:(sway[i]?sway[i].s:0)*Math.max(0,y-box(i).y);
 function draw(now){
   const t=now/1000;
   const dtD=Math.min(.04,Math.max(0,(now-lastDraw)/1000));swing(dtD);lastDraw=now;
@@ -545,10 +557,10 @@ function draw(now){
   state.jars.forEach((j,i)=>{if(views[i]&&views[i].cap===j.cap)return;if(views[i])scene.remove(views[i].root);views[i]=tubeView(j.cap);});
   views.forEach((v,i)=>{
     const j=state.jars[i];v.root.visible=!!j&&!broken;if(!j)return;
-    const a=box(i),JH=a.h,base=V(a.cx,a.y+JH),sk=sway[i].s;
+    const a=box(i),HZ_=a.hz,JH=HZ_?a.w:a.h,base=HZ_?V(a.xf,a.cy):V(a.cx,a.y+JH),sk=HZ_?0:sway[i].s,sg=a.sgn;
     v.ring.visible=j.only!==null;if(j.only!==null)v.ring.material=LIQ[j.only];
     if(shake.i===i&&now<shake.t)base.x+=Math.sin(now/25)*4;
-    v.root.matrixAutoUpdate=false;v.root.matrix.set(1,-sk,0,base.x+sk*JH, 0,1,0,base.y, 0,0,1,0, 0,0,0,1);v.root.matrixWorldNeedsUpdate=true;
+    v.root.matrixAutoUpdate=false;if(HZ_)v.root.matrix.set(0,sg,0,base.x, -sg,0,0,base.y, 0,0,1,0, 0,0,0,1);else v.root.matrix.set(1,-sk,0,base.x+sk*JH, 0,1,0,base.y, 0,0,1,0, 0,0,0,1);v.root.matrixWorldNeedsUpdate=true;
     const locked=j.lock>state.done;
     v.wall.material=locked?LOCKED:BAG;
     v.label.visible=locked;if(locked){const tx=lockTex(j.lock-state.done);if(v.label.material.map!==tx){v.label.material.map=tx;v.label.material.needsUpdate=true;}}
@@ -569,7 +581,7 @@ function draw(now){
       else{ // deux couleurs voisines se mêlent à leur frontière
         if(r<=1&&n>0&&n-1>=j.h&&real[(n-1)*N]!==real[n*N])c=tmpC.copy(c).lerp(GEMCOL[real[(n-1)*N]],.45);
         else if(r>=8&&(n+1)*N<U&&real[(n+1)*N]!==real[n*N])c=tmpC.copy(c).lerp(GEMCOL[real[(n+1)*N]],.45);}
-      putGem(base.x+sk*JH+lx-sk*ly,base.y+ly,0,.15*Math.sin(g.ph),.15*Math.cos(g.ph*2),g.rz*.4,5.9,5.9,c);}
+      if(HZ_)putGem(base.x+sg*ly,base.y-sg*lx,0,.15*Math.sin(g.ph),.15*Math.cos(g.ph*2),g.rz*.4-sg*1.5708,5.9,5.9,c);else putGem(base.x+sk*JH+lx-sk*ly,base.y+ly,0,.15*Math.sin(g.ph),.15*Math.cos(g.ph*2),g.rz*.4,5.9,5.9,c);}
     v.glows.forEach((s,n)=>{const ok=!locked&&(n+1)*N<U&&n>=j.h&&real[n*N]!==real[(n+1)*N];s.visible=ok;
       if(ok){s.material.color.set(COL[real[n*N]]).lerp(new T.Color(COL[real[(n+1)*N]]),.5);s.material.opacity=.55+.3*Math.sin(t*4+n+i);s.position.set(0,29+24*n,4);}});
     v.sparks.forEach(sp=>{if(sp.t>0){sp.t-=dtD;sp.s.visible=sp.t>0;sp.s.position.set(sp.x,sp.y,R);const k=Math.max(0,sp.t/.5);sp.s.scale.setScalar(8+22*(1-k));sp.s.material.opacity=k;}});
@@ -577,6 +589,7 @@ function draw(now){
   // le flux de diamants sur le tapis roulant : chaque dose est un filet de petits diamants
   if(!broken)for(const d of doses){d.sd=d.sd||Math.random()*100;
     for(let k=0;k<KF;k++){const u=d.p-k*(N/KF)*GAP;if(u<=0)continue;const end=d.U+d.R+d.D;if(d.to!==null&&u>=end)continue;
+      if(!(d.to!==null&&u>=d.U+d.R)&&u>=d.U){const sp=((box(d.from).port+u-d.U)%LEN+LEN)%LEN;if(sp<TUN||sp>HIDS)continue;}
       const p=posOf(d,u,7),h1=Math.sin((d.sd+k)*12.9898)*43758.5453,h2=Math.sin((d.sd+k)*78.233)*12345.678,onBelt=u>=d.U&&(d.to===null||u<d.U+d.R),
         jx=(h1-Math.floor(h1)-.5)*(onBelt?22:7),jy=(h2-Math.floor(h2)-.5)*(onBelt?22:3);
       putGem(p.x+jx,p.y+jy,p.z+(k%3)*1.2,k+u*.05,t*3+k,t*2+k,9.5,9.5,tmpC2.copy(GEMCOL[d.c]).lerp(WHITE,Math.max(0,Math.sin(t*5+k*.9+d.sd))*.45),true);}}
@@ -613,11 +626,11 @@ addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(a&
 function onScreen(x,y){const v=new T.Vector3(x-W/2,H/2-y,0).project(cam),r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height];}
 function smash(){
   const drops=[],shards=[],rnd=(a,b)=>a+Math.random()*(b-a);
-  state.jars.forEach((j,i)=>{const a=box(i),top=onScreen(a.cx-JW/2,a.y),bot=onScreen(a.cx+JW/2,a.y+a.h),w=bot[0]-top[0],h=bot[1]-top[1],n=j.b.length;
+  state.jars.forEach((j,i)=>{const a=box(i),top=onScreen(a.x,a.y),bot=onScreen(a.x+a.w,a.y+a.h),w=bot[0]-top[0],h=bot[1]-top[1],n=j.b.length;
     for(let k=0;k<14;k++)shards.push({x:top[0]+rnd(0,w),y:top[1]+rnd(0,h),vx:rnd(-160,160),vy:rnd(-220,60),a:rnd(0,6),s:rnd(-9,9),r:rnd(.18,.5)*w});
     j.b.forEach((c,u)=>{for(let k=0;k<26;k++)drops.push({c:COL[c],x:top[0]+rnd(w*.1,w*.9),y:bot[1]-(u+Math.random())*h/j.cap,vx:rnd(-90,90),vy:rnd(-130,50),r:rnd(.09,.2)*w,wait:rnd(0,.5)});});
   });
-  doses.forEach(d=>{const a=box(d.from),p=onScreen(a.cx,a.ty);for(let k=0;k<20;k++)drops.push({c:COL[d.c],x:p[0]+rnd(-30,30),y:p[1],vx:rnd(-90,90),vy:rnd(-60,60),r:rnd(3,6),wait:rnd(0,.7)});});
+  doses.forEach(d=>{const a=box(d.from),p=onScreen(a.hz?a.cx:a.cx,a.hz?a.cy:a.ty);for(let k=0;k<20;k++)drops.push({c:COL[d.c],x:p[0]+rnd(-30,30),y:p[1],vx:rnd(-90,90),vy:rnd(-60,60),r:rnd(3,6),wait:rnd(0,.7)});});
   broken=true;doses=[];history=[];status();crash(1.1,.6);if(navigator.vibrate)navigator.vibrate([90,40,200]);
   const c=document.createElement('canvas');c.id='casse';c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10';document.body.appendChild(c);
   const dpr=Math.min(2,devicePixelRatio||1),W2=innerWidth,H2=innerHeight;c.width=W2*dpr;c.height=H2*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
@@ -644,10 +657,10 @@ function screenToBoard(cx,cy){const r=cv.getBoundingClientRect(),hit=new T.Vecto
   ray.ray.intersectPlane(plane,hit);return[hit.x+W/2,H/2-hit.y];}
 cv.addEventListener('click',e=>{
   const [x,y]=screenToBoard(e.clientX,e.clientY);
-  const i=state.jars.findIndex((_,k)=>{const a=box(k);return x>=a.x-6&&x<=a.x+JW+6&&y>=a.y-10&&y<=a.y+a.h+8;});
+  const i=state.jars.findIndex((_,k)=>{const a=box(k);return x>=a.x-6&&x<=a.x+a.w+6&&y>=a.y-10&&y<=a.y+a.h+8;});
   if(i>=0)tap(i);
 });
-function start(){repair();const l=pro?makeLevelPro(levelP):makeLevel(level);state=l.s;colors=l.colors;history=[];used=false;undos=UNDOS;base=state.jars.length;layout(Math.ceil((base+1)/6));DOSE=LEN/BELT*.97;GAP=DOSE/N;buildScene();sync();status();}
+function start(){repair();const l=pro?makeLevelPro(levelP):makeLevel(level);state=l.s;colors=l.colors;history=[];used=false;undos=UNDOS;base=state.jars.length;layout(Math.ceil((base+1)/PERROW));DOSE=LEN/BELT*.97;GAP=DOSE/N;buildScene();sync();status();}
 $('undo').onclick=()=>{const u=undos&&history.pop();if(u){undos--;({state,doses,disp,used}=u);status();}};
 $('gear').onclick=$('hgear').onclick=()=>{$('menu').hidden=false;$('info').textContent='Version '+VERSION;};
 $('close').onclick=()=>{$('menu').hidden=true;};
