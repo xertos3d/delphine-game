@@ -76,6 +76,8 @@ h2{font-size:28px}
 #regl{position:fixed;inset:0;display:flex;flex-direction:column;background:#0d1b2a;overflow:hidden;touch-action:manipulation}
 #rsc{flex:none;width:100%;height:225px;display:block}
 #rback{position:absolute;top:10px;left:10px;z-index:3}
+#rvent{position:absolute;top:10px;left:100px;z-index:3;padding:6px 8px}
+#rset{position:absolute;inset:0;background:#000b;display:grid;place-items:center;z-index:8}#rset>div{background:#08243b;border:2px solid var(--line);border-radius:18px;padding:16px;width:min(88%,340px);text-align:center}#rset input{width:100%}#rset .ligne{display:flex;gap:8px;justify-content:center;margin:8px 0}
 #rhud{position:absolute;top:8px;left:96px;right:8px;display:flex;gap:6px;justify-content:flex-end;font-weight:700;text-shadow:0 1px 4px #000}
 #rhud>div{background:#08243bdd;border:2px solid var(--line);border-radius:12px;padding:2px 9px;text-align:center;display:grid;line-height:1.1}
 #rhud b{font-size:24px;font-variant-numeric:tabular-nums}#rhud small{font-size:10px;font-weight:600;color:#9fc3e0}
@@ -134,11 +136,12 @@ h2{font-size:28px}
 </section>
 <section id="regl" hidden>
 <canvas id="rsc" aria-label="Le bateau vu de dessus"></canvas>
-<button id="rback" class="back" aria-label="Retour">‹ Retour</button>
+<button id="rback" class="back" aria-label="Retour">‹ Retour</button><button id="rvent" class="back" aria-label="Force du vent">🌬️ <span id="rventv">Auto</span></button>
 <div id="rhud"><div><small>Vitesse</small><b id="rvit">0.0</b><small>nœuds</small></div><div><small>Gîte</small><b id="rgite">0°</b></div><div><small>Perf.</small><b id="rperf">0 %</b></div></div>
 <div id="rmission"><p></p><div class="barre2"><i id="rbar"></i></div><div class="ligne"><span id="rtenue"></span><button id="rexp">🎓 Mode expert</button></div></div>
 <div id="rchips"></div>
 <div id="rpanel"><canvas id="rcam" aria-label="Caméra du réglage choisi"></canvas><canvas id="rwid" aria-label="Commande du réglage choisi"></canvas><div id="rctl"></div><p id="retat" role="status"></p><p id="rinfo"></p></div>
+<div id="rset" hidden><div><strong>Force du vent</strong><p id="rsv">12 nœuds</p><input type="range" id="rvs" min="5" max="25" step="1" value="12"><p style="font-size:12px;color:#9fc3e0">5 = brise légère · 15 = bien établi · 25 = gros temps (2 ris)</p><div class="ligne"><button id="rauto">🎲 Auto (varié)</button><button id="rsok" class="go">Appliquer</button></div><button id="rsx">Annuler</button></div></div>
 <div id="rwin" hidden><h3>Bien réglé !</h3><p>Réglages visés dans ces conditions :</p><div id="rfiche"></div><button id="rnext" class="go">Vent suivant ▶</button></div>
 </section>
 <section id="voile" hidden>
@@ -284,7 +287,7 @@ function makeLevel(n){
 }
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
-const VERSION=14,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=15,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
@@ -558,6 +561,10 @@ $('close').onclick=()=>{$('menu').hidden=true;};
 $('maj').onclick=()=>{if(!window.Android){$('info').textContent='La mise à jour se fait dans l’application installée.';return;}
   $('info').textContent='Recherche en cours…';window.Android.update();};
 window.updateResult=t=>{$('info').textContent=t;};
+// au lancement : recherche silencieuse d'une nouvelle version (l'app se recharge toute seule si elle en trouve une)
+(function(){let old=0;try{old=+localStorage.getItem('derniere-version')||0;localStorage.setItem('derniere-version',VERSION);}catch(e){}
+  if(old&&old<VERSION){const d=document.createElement('div');d.textContent='✅ Jeu mis à jour : version '+VERSION;d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);background:#2be37a;color:#06210f;font-weight:700;padding:8px 16px;border-radius:20px;z-index:99;font-size:14px';document.body.append(d);setTimeout(()=>d.remove(),4000);}
+  if(window.Android)setTimeout(()=>{try{window.Android.update();}catch(e){}},1200);})();
 $('redo').onclick=()=>start();
 $('extra').onclick=()=>{if(used||level>BONUS_UNTIL)return;history.push({state:clone(state),doses:doses.map(d=>({...d})),disp:disp.map(q=>q.slice()),used});
   state.jars.push({b:[],cap:CAP,lock:0,done:false,only:null,h:0});disp.push([]);used=true;status();};
@@ -575,7 +582,7 @@ $('rback').onclick=()=>{if(Reglage.back())show('home');};
 $('tback').onclick=()=>{if(broken)start();show('home');};
 $('bback').onclick=()=>{if(Bille.back())show('home');};
 // bouton « retour » du téléphone ; renvoie false sur l'accueil
-window.goBack=()=>{if(!$('menu').hidden){$('menu').hidden=true;return true;}if(!$('tubes').hidden){$('tback').click();return true;}if(!$('bille').hidden){$('bback').click();return true;}if(!$('voile').hidden){$('vback').click();return true;}if(!$('regl').hidden){$('rback').click();return true;}return false;};
+window.goBack=()=>{if(!$('menu').hidden){$('menu').hidden=true;return true;}if(!$('tubes').hidden){$('tback').click();return true;}if(!$('bille').hidden){$('bback').click();return true;}if(!$('voile').hidden){$('vback').click();return true;}if(!$('regl').hidden){if(!$('rset').hidden){$('rset').hidden=true;return true;}$('rback').click();return true;}return false;};
 //BILLE
 /* La bille : course de billes pilotées en penchant le téléphone, seul ou à deux */
 const Bille=(()=>{
@@ -1613,10 +1620,13 @@ const REG=[
 {k:'ra',nom:'Rappel de l’équipage',court:'Rappel',lo:'dedans',hi:'dehors',bas:'Pas assez de rappel : le bateau gîte trop.',haut:'Trop de rappel : on freine inutilement.',poids:.05,role:'L’équipage au rappel contrebalance la gîte.',ici:()=>'Visez une gîte de 10 à 20°.'}
 ];
 let c={a:90,s:8,up:.4,pw:.1};
-const NIV=[[8,90,1],[8,45,-1],[12,60,1],[14,120,-1],[18,45,1],[22,90,-1],[5,150,1],[26,135,-1],[10,40,1],[16,75,-1]];
+const NIV=[[8,90,1],[12,45,-1],[10,60,1],[16,120,-1],[18,45,1],[22,90,-1],[6,150,1],[25,135,-1],[14,40,1],[20,75,-1]];
+let venMode='auto';try{const x=localStorage.getItem('reglage-vent');if(x&&x!=='auto')venMode=clamp(+x||12,5,25);}catch(e){}
+function ventAuto(){return Math.random()<.65?10+Math.floor(Math.random()*16):5+Math.floor(Math.random()*5);}
 function nouvelle(){
   let s,a,side;
-  if(niv<NIV.length)[s,a,side]=NIV[niv];else{s=5+Math.floor(Math.random()*22);a=[40,45,55,70,90,110,130,150][Math.floor(Math.random()*8)];side=Math.random()<.5?1:-1;}
+  if(niv<NIV.length)[s,a,side]=NIV[niv];else{s=ventAuto();a=[40,45,55,70,90,110,130,150][Math.floor(Math.random()*8)];side=Math.random()<.5?1:-1;}
+  if(venMode!=='auto')s=venMode;
   const W=Math.floor(Math.random()*36)*10;
   m={s,a,side,W,target:((W-side*a)%360+360)%360};
   const up=clamp((120-a)/80,0,1),pw=clamp((s-6)/18,0,1);c={a,s,up,pw};
@@ -1777,8 +1787,7 @@ ra(X){const{g,v:vv,sg}=X,hl=st.heel;
   txt(g,'Gîte '+Math.round(hl)+'°',12,26,hl>22?'#ff8a80':'#7dffa1',20);txt(g,'zone idéale 10–20°',12,44,'#9fc3e0',10);txt(g,'Rappel : '+Math.round(vv.ra*100)+' %',330,146,'#fff',12,'right');}
 };
 // ---------- scène principale : vue de côté en 3D ----------
-const CT=Math.cos(.6),ST=Math.sin(.6),CE=Math.cos(.3),SE=Math.sin(.3);
-let wph=0;
+let CT=Math.cos(.6),ST=Math.sin(.6),sgT=1,wox=0,woy=0;const CE=Math.cos(.3),SE=Math.sin(.3),WANG=1.9;
 const gprof=(u,p)=>u<p?(u/p)*(2-u/p):((1-u)/(1-p))*(2-(1-u)/(1-p));
 const bw=s=>s<.15?lerp(.8,1.25,s/.15):1.25*(1-Math.pow((s-.15)/.85,2.2)),zdk=s=>.55+.4*Math.pow(s,3)-.1*Math.sin(Math.PI*s),zbk=s=>-.5*Math.sin(Math.PI*(.08+.9*s));
 function scene(dt){
@@ -1788,15 +1797,22 @@ function scene(dt){
   const hz=h*.22,sp=clamp(st.speed/8,0,1);
   let f=g.createLinearGradient(0,0,0,hz);f.addColorStop(0,'#6fb9ea');f.addColorStop(1,'#d3ebf8');g.fillStyle=f;g.fillRect(0,0,w,hz+1);
   f=g.createLinearGradient(0,hz,0,h);f.addColorStop(0,'#2f93c9');f.addColorStop(1,'#0a477b');g.fillStyle=f;g.fillRect(0,hz,w,h-hz);
-  wph+=dt*(.15+st.speed*.5);g.lineCap='round';
+  g.lineCap='round';
   // projection 3D : le vent vient du côté de la caméra, la gîte penche le bateau à l'opposé
   const phi=(st.heel+Math.sin(t*1.7)*(.6+sp*1.2))*D2R,pit=-st.speed*.011+Math.sin(t*1.1+1)*.012;
   const S=Math.min(h/9.4,w/8.2),ox=w*.46+(st.acc||0),oy=h*.74,cH=Math.cos(phi),sH=Math.sin(phi),cP=Math.cos(pit),sP=Math.sin(pit);
-  const P=(x,y,z)=>{const y1=y*cH-z*sH,z1=z*cH+y*sH,x2=x*cP+z1*sP,z2=z1*cP-x*sP;return[ox+(x2*CT-y1*ST)*S,oy+(-z2*CE+(x2*ST+y1*CT)*SE)*S];};
-  const P0=(x,y)=>[w*.46+(x*CT-y*ST)*S,oy+(x*ST+y*CT)*SE*S];
-  // vagues : elles défilent dans l'axe du bateau (même projection que la coque)
-  for(let r=0;r<16;r++){const Y=-9+r*1.05,u=r/15;g.strokeStyle='rgba(255,255,255,'+(.1+.2*u)+')';g.lineWidth=1+u*1.6;
-    for(let c=0;c<9;c++){const X=(((c*3.4+(r%3)*1.1+r*.7)-wph)%30+30)%30-15,a=P0(X,Y),b=P0(X+1.1+u*.6,Y);if(a[1]<hz||a[1]>h)continue;g.beginPath();g.moveTo(a[0],a[1]);g.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2-1.5-u*2,b[0],b[1]);g.stroke();}}
+  // caméra dans l'axe du vent : le vent est fixe à l'écran, c'est le bateau qui tourne
+  const rel=wrapD(st.h-m.W)*D2R;if(Math.abs(rel)>.05)sgT=rel<0?1:-1;
+  const psi=WANG+rel;CT=Math.cos(psi);ST=Math.sin(psi);
+  const nearWind=sgT*CT>0,bowNear=ST>0;
+  const P=(x,y,z)=>{const y1=sgT*(y*cH-z*sH),z1=z*cH+y*sH,x2=x*cP+z1*sP,z2=z1*cP-x*sP;return[ox+(x2*CT-y1*ST)*S,oy+(-z2*CE+(x2*ST+y1*CT)*SE)*S];};
+  wox-=CT*(.2+st.speed*.5)*dt;woy-=ST*(.2+st.speed*.5)*dt;wox+=-Math.cos(WANG)*.5*dt;woy+=-Math.sin(WANG)*.5*dt;
+  const wl0=Math.cos(WANG),wl1=Math.sin(WANG);
+  // vagues : crêtes perpendiculaires au vent, qui défilent à l'opposé de la route du bateau
+  for(let r=0;r<16;r++)for(let c=0;c<9;c++){
+    const X=(((c*3.4+(r%3)*1.1+r*.7)+wox)%30+30)%30-15,Y=(((r*1.05)+woy)%16.8+16.8)%16.8-9,u=(Y+9)/16.8,l=1.1+u*.6;
+    const ax=w*.46+X*S,ay=oy+Y*SE*S,bx2=ax+l*S*.95,by2=ay+l*S*.32*SE;if(ay<hz||ay>h)continue;
+    g.strokeStyle='rgba(255,255,255,'+(.1+.2*u)+')';g.lineWidth=1+u*1.6;g.beginPath();g.moveTo(ax,ay);g.quadraticCurveTo((ax+bx2)/2,(ay+by2)/2-1.5-u*2,bx2,by2);g.stroke();}
   const poly=(pts,fill,stroke,lw)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||1;g.stroke();}};
   const line=(pts,col,lw)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.strokeStyle=col;g.lineWidth=lw;g.lineCap='round';g.lineJoin='round';g.stroke();};
   const anc={};
@@ -1805,17 +1821,21 @@ function scene(dt){
   // dérive et safran (sous l'eau)
   const dl=.2+v.de*1.3;poly([P(-.2,0,-.15),P(.8,0,-.15),P(.7,0,-.15-dl),P(-.05,0,-.15-dl)],'#cfd6dc');anc.de=P(.35,0,-.15-dl*.6);
   poly([P(-3.9,0,-.1),P(-3.5,0,-.1),P(-3.55,0,-1),P(-3.85,0,-.95)],'#b9c2ca');
-  for(let i=0;i<NS;i++){const a=sec[i],c=sec[i+1];
-    poly([P(a.x,-a.b,a.zd),P(c.x,-c.b,c.zd),P(c.x,-c.b*.45,c.zb),P(a.x,-a.b*.45,a.zb)],'#7d1f2a');
-    poly([P(a.x,a.b,a.zd),P(c.x,c.b,c.zd),P(c.x,-c.b,c.zd),P(a.x,-a.b,a.zd)],i%2?'#e6d5ae':'#e1cfa6','#e1cfa6',.8);
-    poly([P(a.x,a.b,a.zd),P(c.x,c.b,c.zd),P(c.x,c.b*.85,-.05),P(a.x,a.b*.85,-.05)],'#d9333f','#d9333f',.8);
-    poly([P(a.x,a.b*.85,-.05),P(c.x,c.b*.85,-.05),P(c.x,c.b*.4,c.zb),P(a.x,a.b*.4,a.zb)],'#27303f','#27303f',.8);}
+  const ordre=[...Array(NS).keys()];if(!bowNear)ordre.reverse();
+  for(const i of ordre){const a=sec[i],c=sec[i+1];
+    const pLee=()=>poly([P(a.x,-a.b,a.zd),P(c.x,-c.b,c.zd),P(c.x,-c.b*.45,c.zb),P(a.x,-a.b*.45,a.zb)],nearWind?'#7d1f2a':'#c22d3a');
+    const pDeck=()=>poly([P(a.x,a.b,a.zd),P(c.x,c.b,c.zd),P(c.x,-c.b,c.zd),P(a.x,-a.b,a.zd)],i%2?'#e6d5ae':'#e1cfa6','#e1cfa6',.8);
+    const pWin=()=>{poly([P(a.x,a.b,a.zd),P(c.x,c.b,c.zd),P(c.x,c.b*.85,-.05),P(a.x,a.b*.85,-.05)],'#d9333f','#d9333f',.8);
+      poly([P(a.x,a.b*.85,-.05),P(c.x,c.b*.85,-.05),P(c.x,c.b*.4,c.zb),P(a.x,a.b*.4,a.zb)],'#27303f','#27303f',.8);};
+    if(nearWind){pLee();pDeck();pWin();}else{pWin();pDeck();pLee();}}
+  line(sec.map(s=>P(s.x,-s.b,s.zd)),'#fff',2.2);
   line(sec.map(s=>P(s.x,s.b,s.zd)),'#fff',2.2);
   poly([P(-2.9,.75,zdk(.07)+.02),P(-.5,.75,zdk(.38)+.02),P(-.5,-.75,zdk(.38)+.02),P(-2.9,-.75,zdk(.07)+.02)],'#bfae83');
   poly([P(-.1,.5,.95),P(1.9,.4,.97),P(1.9,-.4,.97),P(-.1,-.5,.95)],'#d5c498','#b4a37a',1);
   // eau devant la coque : la partie immergée paraît sous la surface
-  const wl=sec.map(s=>P(s.x,s.b*.8,-.02));
-  poly([...wl,P(16,0,0),P(16,16,0),P(-16,16,0),P(-16,0,0)],'rgba(18,108,170,.5)');
+  {const ptsW=[...sec.map(s=>P(s.x,s.b*.8,-.02)),...sec.map(s=>P(s.x,-s.b*.8,-.02))].sort((p,q2)=>p[0]-q2[0]);
+   const L0=ptsW[0],R0=ptsW[ptsW.length-1],chain=ptsW.filter(p=>p[1]>=L0[1]+(R0[1]-L0[1])*((p[0]-L0[0])/((R0[0]-L0[0])||1))-.5);
+   poly([...chain,[R0[0]+4,R0[1]],[R0[0]+4,h+5],[L0[0]-4,h+5],[L0[0]-4,L0[1]]],'rgba(18,108,170,.5)');}
   // mât, hauban, voiles
   const xm=.55,top=7,bend=.15+.7*v.pa,mastX=z=>xm-bend*Math.pow(z/top,1.7);
   const aB=clamp((1-v.gv)*80+6,6,86)+(.5-v.cg)*6,zb0=1.3+(1-v.hb)*.45,zh=6.6-[0,.9,1.8][v.ri]+(v.dr-.5)*.3,L=3.5,twm=(1-v.hb)*16+v.pa*6;
@@ -1835,7 +1855,8 @@ function scene(dt){
   const head=P(mastX(top),0,top);
   line([P(-3.7,0,.7),head],COL.pa,1.8);line([P(T[0],0,T[2]),...[1,2,3,4,5].map(i=>P(T[0]+(Hd[0]-T[0])*i/6,-sag*Math.sin(Math.PI*i/6),T[2]+(Hd[2]-T[2])*i/6)),P(mastX(6.1),0,6.1)],'#aeb8c2',1.4);
   for(const y of[-1.2,1.2])line([P(mastX(6.3),0,6.3),P(xm-.15,y,zdk(.55)+.02)],'#aeb8c2',1);
-  mesh(jg,200);mesh(mg,215);
+  if(!nearWind)drawCrew();
+  if(bowNear){mesh(mg,215);mesh(jg,200);}else{mesh(jg,200);mesh(mg,215);}
   line(mp,'#dde3e8',4.5);
   const bx=xm-Math.cos(aB*D2R)*L,by=-Math.sin(aB*D2R)*L;
   line([P(xm,0,zb0),P(bx,by,zb0+.03)],'#c9d0d6',4);
@@ -1853,11 +1874,12 @@ function scene(dt){
   for(const k of[3,6]){const p=jg[k][1],ak=(aj+twJ*k/N)*D2R,dr=[-Math.cos(ak),-Math.sin(ak)];tel([p[0],p[1]+.12,p[2]],dr,v.foc<id.foc-.12?'lift':'ok',t+k,.45,'#139b48');tel([p[0],p[1]-.12,p[2]],dr,v.foc>id.foc+.12?'stall':'ok',t+k+2,.45,'#d92f3a');}
   for(const k of[3,6,9]){const p=mg[k][M],ak=(aB+twm*k/N)*D2R;tel([p[0],p[1]+.1,p[2]],[-Math.cos(ak),-Math.sin(ak)],k===9?stt(v.hb-id.hb):stM,t+k,.5);}
   // équipage au rappel (côté du vent, près de la caméra)
-  const hips=[-1.0,-1.9].map(x=>[x,1+v.ra*1.1,zdk(.3)+.2]);
+  function drawCrew(){const hips=[-1.0,-1.9].map(x=>[x,1+v.ra*1.1,zdk(.3)+.2]);
   hips.forEach((hp,n)=>{const sh=[hp[0]+.1,hp[1]+.3+v.ra*.45,hp[2]+.65-v.ra*.2],hd=[sh[0]+.05,sh[1]+.12,sh[2]+.28];
     line([P(hp[0]-.1,.45,zdk(.3)),P(hp[0],hp[1],hp[2])],'#243246',6);line([P(hp[0],hp[1],hp[2]),P(sh[0],sh[1],sh[2])],n?'#ff8a2b':'#ffb02b',8);
     const hdp=P(hd[0],hd[1],hd[2]);g.fillStyle='#f0c8a0';g.beginPath();g.arc(hdp[0],hdp[1],.2*S,0,TAU);g.fill();g.fillStyle=n?'#2673d9':'#fff';g.beginPath();g.arc(hdp[0],hdp[1]-.03*S,.2*S,Math.PI,TAU);g.fill();
-    line([P(sh[0],sh[1],sh[2]),P(sh[0]+.3,sh[1]-.45,sh[2]-.15)],'#ffb02b',4);});
+    line([P(sh[0],sh[1],sh[2]),P(sh[0]+.3,sh[1]-.45,sh[2]-.15)],'#ffb02b',4);});}
+  if(nearWind)drawCrew();
   anc.ra=P(-1.5,1+v.ra*1.2,1.4);
   // écume : vague d'étrave et sillage, plus larges avec la vitesse
   g.fillStyle='#fff';
@@ -1875,7 +1897,7 @@ function scene(dt){
   g.fillStyle='#fff';g.beginPath();g.moveTo(32,74);g.lineTo(38,98);g.lineTo(26,98);g.closePath();g.globalAlpha=.55;g.fill();g.globalAlpha=1;
   arrow(g,32-fx*14,86-fy*14,fx*26,fy*26,'#ffd21a',3);txt(g,m.s+' nd',32,128,'#fff',11,'center');
   const gx=w-34,gy=h-36;g.fillStyle='rgba(8,36,59,.78)';g.beginPath();g.arc(gx,gy,28,0,TAU);g.fill();g.strokeStyle='#cfe6f7';g.lineWidth=1.5;g.stroke();
-  g.save();g.translate(gx,gy+6);g.rotate((m.side>0?-1:1)*st.heel*D2R);g.fillStyle='#d9333f';g.beginPath();g.moveTo(-17,-5);g.lineTo(17,-5);g.lineTo(11,6);g.lineTo(-11,6);g.closePath();g.fill();g.strokeStyle='#dde3e8';g.lineWidth=2;g.beginPath();g.moveTo(0,-5);g.lineTo(0,-30);g.stroke();g.restore();
+  g.save();g.translate(gx,gy+6);g.rotate((sgT>0?-1:1)*st.heel*D2R);g.fillStyle='#d9333f';g.beginPath();g.moveTo(-17,-5);g.lineTo(17,-5);g.lineTo(11,6);g.lineTo(-11,6);g.closePath();g.fill();g.strokeStyle='#dde3e8';g.lineWidth=2;g.beginPath();g.moveTo(0,-5);g.lineTo(0,-30);g.stroke();g.restore();
   g.strokeStyle='#ffffff66';g.lineWidth=1;g.beginPath();g.moveTo(gx-24,gy+6);g.lineTo(gx+24,gy+6);g.stroke();
 }
 // ---------- matériel de pont : barre à roue, winchs, taquets coinceurs ----------
@@ -1975,6 +1997,7 @@ function texte(){
   const r=REG.find(x=>x.k===sel);let h='<b>'+r.nom+'</b> — '+r.role;
   if(!expert)h+='<br><span class="ici">'+r.ici()+'</span>';
   q('rinfo').innerHTML=h;
+  q('rventv').textContent=venMode==='auto'?'Auto':venMode+' nd';
   q('rmission').firstElementChild.innerHTML=`<b>Niveau ${niv+1}</b> · vent ${m.s} nœuds de ${pad(m.W)}° · cap à tenir <b>${pad(m.target)}°</b> (${allure(m.a)}, ${m.side>0?'tribord':'bâbord'} amures) · objectif <b>${best.toFixed(1)} nd</b>`;
 }
 let lastEtat='';
@@ -2005,9 +2028,13 @@ function boucle(now){
 }
 q('rexp').onclick=()=>{expert=!expert;q('rexp').classList.toggle('sel',expert);q('rexp').textContent=expert?'🎓 Expert : activé':'🎓 Mode expert';texte();};
 q('rnext').onclick=()=>{niv++;nouvelle();};
+q('rvent').onclick=()=>{q('rvs').value=venMode==='auto'?12:venMode;q('rsv').textContent=(venMode==='auto'?'Auto (varié)':venMode+' nœuds');q('rset').hidden=false;};
+q('rvs').oninput=()=>{q('rsv').textContent=q('rvs').value+' nœuds';};
+const setVent=x=>{venMode=x;try{localStorage.setItem('reglage-vent',x)}catch(e){}q('rset').hidden=true;nouvelle();};
+q('rauto').onclick=()=>setVent('auto');q('rsok').onclick=()=>setVent(+q('rvs').value);q('rsx').onclick=()=>{q('rset').hidden=true;};
 return{
   open(){if(!m){pastilles();try{niv=Math.min(NIV.length-1,0)}catch(e){}nouvelle();}controles();texte();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(boucle);},
-  back(){cancelAnimationFrame(raf);return true;},
+  back(){if(!q('rset').hidden){q('rset').hidden=true;return false;}cancelAnimationFrame(raf);return true;},
   debug:{get v(){return v},get id(){return id},get m(){return m},get st(){return st},set sel(k){sel=k;controles();texte();for(const x of q('rchips').children)x.classList.toggle('sel',x.dataset.k===k);},get sel(){return sel},set niv(n){niv=n;nouvelle();},calc,get best(){return best},set expert(b){expert=b;},get fait(){return fait},tick(n,ms=33){for(let i=0;i<n;i++)boucle(last+ms)}}
 };
 })();
