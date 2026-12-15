@@ -194,6 +194,7 @@ h2{font-size:28px}
 header h1{font-size:17px;white-space:nowrap}header span{white-space:nowrap}header{gap:4px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
 h1{font-size:20px}
 #cv{display:block;width:100%;margin-top:10px;touch-action:manipulation}
+#recette{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px;font-weight:700;font-size:13px}#recette span.r{display:flex;align-items:center;gap:4px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:3px 9px}#recette i{width:15px;height:15px;border-radius:5px;display:inline-block}
 #msg{min-height:44px;font-size:14px;display:grid;place-items:center}
 nav{display:flex;gap:10px;justify-content:center;margin-top:6px;flex-wrap:wrap}
 nav button{font:600 15px system-ui,sans-serif;padding:11px 16px;border-radius:24px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
@@ -209,7 +210,7 @@ nav button:disabled{opacity:.4}
 #menu div{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:22px;width:280px;display:grid;gap:12px}
 #menu button{font:600 15px system-ui,sans-serif;padding:11px;border-radius:22px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 </style>
-<canvas id="cv" aria-label="Tapis roulant et sacs"></canvas>
+<div id="recette" hidden></div><canvas id="cv" aria-label="Tapis roulant et sacs"></canvas>
 <p id="msg" role="status"></p>
 <nav>
 <button id="undo">↶ Annuler</button><button id="redo">⟲ Recommencer</button><button id="extra">＋ Sac</button><button id="next" hidden>Niveau suivant →</button>
@@ -275,8 +276,8 @@ function solve(start,limit=6000){
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 // chaque grille est choisie à l'avance ; chaque couleur remplit deux tubes
 // [dès le niveau, tubes à compléter, tubes vides, verrous, tubes à couleur imposée, paires de tubes 5/3, circuit, couleurs cachées]
-const PLAN=[[1,18,3,[2,4,6],0,0,7,0],[3,18,3,[2,4,6],0,0,7,1],[6,18,3,[2,4,6],2,0,7,1],[10,18,3,[2,5,7],2,1,7,1],[16,18,3,[3,6,8],2,1,6,1],[28,22,3,[3,6,9,10],2,1,6,1],[45,22,3,[4,7,9,11],2,1,5,1]];
-const SEEDS=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0];
+const PLAN=[[1,8,2,[2,4],0,0,7,0],[3,8,2,[2,4],0,0,7,1],[6,8,2,[2,4],2,0,7,1],[10,8,2,[2,4],2,1,7,1],[16,8,2,[2,4],2,1,6,1],[28,9,2,[4],2,1,6,1],[45,10,2,[],2,1,5,1]];
+const SEEDS=[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0];
 const plan=k=>PLAN.filter(p=>k>=p[0]).pop();
 function board(k,seed){
   const [,colors,empties,locks,reserved,pairs,belt,hidden]=plan(k),r=rng(k*1000+seed),balls=[],hues=Math.ceil(colors/2);
@@ -296,11 +297,11 @@ function board(k,seed){
   return {jars,belt:[],done:0};
 }
 // mode mélange : [dès le niveau, couleurs simples, paires à mélanger, tubes vides, verrous, circuit, couleurs cachées]
-const PLAN_PRO=[[1,1,1,2,[],7,0],[3,2,1,2,[],7,0],[5,2,2,2,[2],7,0],[8,3,2,2,[3],6,1],[12,4,3,2,[3],6,1],[18,5,3,2,[4],5,1]];
+const PLAN_PRO=[[1,0,1,2,[],7,0],[3,1,1,2,[],7,0],[5,1,2,2,[],7,0],[8,2,2,2,[2],6,1],[12,2,3,2,[],6,1],[18,2,3,2,[],5,1]];
 const PRO_PAIRS=[[0,1,4],[3,2,9],[10,11,7]]; // rouge+bleu=violet, jaune+vert=citron vert, orange+noir=marron
-const PLAIN=[5,6,8,4,7,10,11,0,1,2,3]; // couleurs simples (hors paires choisies)
+const PLAIN=[6,8,5,7,10,11,3,2,9,4,0,1]; // couleurs simples (hors paires choisies)
 const proPlan=k=>PLAN_PRO.filter(p=>k>=p[0]).pop();
-let PRO_SEEDS=[0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+let PRO_SEEDS=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
 function boardPro(k,seed){
   const [,plain,pairs,empties,locks,belt,hidden]=proPlan(k),r=rng(k*1000+seed+7),balls=[];
   const mix=a=>{for(let q=a.length-1;q>0;q--){const m=Math.floor(r()*(q+1));[a[q],a[m]]=[a[m],a[q]];}return a;};
@@ -316,7 +317,6 @@ function boardPro(k,seed){
   if(jars.some(full))return null;
   for(let e=0;e<empties;e++)jars.push(tube([],0));
   for(const l of locks)jars.push(tube([],l));
-  while((jars.length+1)%5)jars.push(tube([],0));
   return {jars,belt:[],done:0,colors:(plain+pairs)*2};
 }
 function makeLevelPro(n){
@@ -334,7 +334,7 @@ function makeLevel(n){
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
 let pro=false;try{pro=localStorage.getItem('billes-mode')==='pro'}catch(e){}
-const VERSION=22,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=23,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
@@ -419,7 +419,7 @@ function step(dt){
     }
     if(d.to!==null)while(d.in<d.out&&d.p-d.in*GAP>=d.U+d.R+d.D){
       if(d.in===0&&MIXES.length){const a=disp[d.to],tc=a[a.length-1];d.mc=-1;
-        if(tc!==undefined&&tc!==d.c){const m=mixOf(tc,d.c);if(m>=0){d.mc=m;for(let q=a.length-1;q>=Math.max(0,a.length-N);q--)a[q]=m;}}}
+        if(tc!==undefined&&tc!==d.c){const m=mixOf(tc,d.c);if(m>=0){d.mc=m;$('msg').textContent='🎨 '+NOMS[tc]+' + '+NOMS[d.c]+' = '+NOMS[m]+' !';for(let q=a.length-1;q>=Math.max(0,a.length-N);q--)a[q]=m;}}}
       disp[d.to].push(d.mc>=0?d.mc:d.c);d.in++;}
   }
   const left=doses.filter(d=>d.in<N);
@@ -597,13 +597,16 @@ function draw(now){
   renderer.render(scene,cam);
 }
 const HINTS={3:'Nouveau : diamants cachés « ? ».',6:'Nouveau : un ruban de couleur impose la couleur acceptée.',10:'Nouveau : des sacs de 5 et de 3 diamants. Il faut 4 diamants pour fermer un sac.',16:'Nouveau : le tapis ne porte plus que 6 diamants.',45:'Nouveau : le tapis ne porte plus que 5 diamants.'};
-function status(){
+const NOMS=['rouge','bleu','vert','jaune','violet','rose','turquoise','marron','blanc','vert citron','orange','noir'];
+function recette(){const r=$('recette');if(!pro||!MIXES.length){r.hidden=true;return;}r.hidden=false;
+  r.innerHTML=MIXES.map(([a,b,m])=>'<span class="r"><i style="background:'+COL[a]+'"></i>+<i style="background:'+COL[b]+'"></i>=<i style="background:'+COL[m]+'"></i></span>').join('');}
+function status(){recette();
   if(broken){$('msg').textContent='💥 Patatras ! Vous avez secoué trop fort : les sacs sont déchirés.';$('undo').disabled=true;$('extra').disabled=true;$('next').hidden=true;return;}
   const won=state.done===colors&&!doses.length;
   const stuck=!won&&doses.length>=BELT&&!busy()&&!doses.some(d=>state.jars.some((_,i)=>accepts(i,d.c)));
   $('lvl').textContent=(pro?'🎨 Pro ':'Niveau ')+(pro?levelP:level);$('mode').textContent=pro?'🎨 Pro':'🎨';$('mode').classList.toggle('on',pro);$('prog').textContent=state.done+' / '+colors;
   $('next').hidden=!won;$('undo').disabled=!history.length||won||!undos;$('undo').textContent='↶ Annuler ('+undos+')';$('extra').hidden=(pro?levelP:level)>BONUS_UNTIL;$('extra').disabled=used||won;
-  $('msg').textContent=won?'Bravo, niveau réussi ! 🎉':stuck?'Tapis bloqué : annulez ou recommencez.':pro&&!history.length?'Mode pro : deux couleurs qui se touchent donnent une nouvelle couleur (rouge + bleu = violet…).':HINTS[level]&&!history.length&&!pro?HINTS[level]:level===1&&!history.length?'Touchez un sac : les diamants du dessus partent sur le tapis roulant.':'Sur le tapis : '+doses.length+' / '+BELT+(doses.length>=BELT?' (plein)':'');
+  $('msg').textContent=won?'Bravo, niveau réussi ! 🎉':stuck?'Tapis bloqué : annulez ou recommencez.':pro&&!history.length?'Mode pro : '+MIXES.map(([a,b,m])=>NOMS[a]+' + '+NOMS[b]+' = '+NOMS[m]).join(' ; ')+'. Versez-les dans le même sac pour les mélanger : à la fin, il ne doit plus rester que des sacs d’une seule couleur.':HINTS[level]&&!history.length&&!pro?HINTS[level]:level===1&&!history.length?'Touchez un sac : les diamants du dessus partent sur le tapis roulant.':'Sur le tapis : '+doses.length+' / '+BELT+(doses.length>=BELT?' (plein)':'');
 }
 let broken=false,shaken=0,lastShake=0,warned=0,actx2,fx=null,fxId=0;
 const grav={x:0,y:0,z:0};let gravOk=false;
