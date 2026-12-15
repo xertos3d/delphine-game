@@ -283,7 +283,7 @@ function makeLevel(n){
 }
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
-const VERSION=12,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=13,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
@@ -1787,13 +1787,15 @@ function scene(dt){
   const hz=h*.22,sp=clamp(st.speed/8,0,1);
   let f=g.createLinearGradient(0,0,0,hz);f.addColorStop(0,'#6fb9ea');f.addColorStop(1,'#d3ebf8');g.fillStyle=f;g.fillRect(0,0,w,hz+1);
   f=g.createLinearGradient(0,hz,0,h);f.addColorStop(0,'#2f93c9');f.addColorStop(1,'#0a477b');g.fillStyle=f;g.fillRect(0,hz,w,h-hz);
-  wph+=dt*(.25+st.speed);g.lineCap='round';
-  for(let k=0;k<16;k++){const u=(k+1)/16,y=hz+u*u*(h-hz),sc=.4+u*1.6;g.strokeStyle='rgba(255,255,255,'+(.08+.18*u)+')';g.lineWidth=.6+u*1.6;
-    for(let j=0;j<7;j++){const x0=(((j*91+k*37)-wph*55*sc)%(w+120)+(w+120))%(w+120)-60;g.beginPath();g.moveTo(x0,y);g.quadraticCurveTo(x0+18*sc,y-2*sc,x0+36*sc,y);g.stroke();}}
+  wph+=dt*(.15+st.speed*.5);g.lineCap='round';
   // projection 3D : le vent vient du côté de la caméra, la gîte penche le bateau à l'opposé
   const phi=(st.heel+Math.sin(t*1.7)*(.6+sp*1.2))*D2R,pit=-st.speed*.011+Math.sin(t*1.1+1)*.012;
   const S=Math.min(h/9.4,w/8.2),ox=w*.46+(st.acc||0),oy=h*.74,cH=Math.cos(phi),sH=Math.sin(phi),cP=Math.cos(pit),sP=Math.sin(pit);
   const P=(x,y,z)=>{const y1=y*cH-z*sH,z1=z*cH+y*sH,x2=x*cP+z1*sP,z2=z1*cP-x*sP;return[ox+(x2*CT-y1*ST)*S,oy+(-z2*CE+(x2*ST+y1*CT)*SE)*S];};
+  const P0=(x,y)=>[w*.46+(x*CT-y*ST)*S,oy+(x*ST+y*CT)*SE*S];
+  // vagues : elles défilent dans l'axe du bateau (même projection que la coque)
+  for(let r=0;r<16;r++){const Y=-9+r*1.05,u=r/15;g.strokeStyle='rgba(255,255,255,'+(.1+.2*u)+')';g.lineWidth=1+u*1.6;
+    for(let c=0;c<9;c++){const X=(((c*3.4+(r%3)*1.1+r*.7)-wph)%30+30)%30-15,a=P0(X,Y),b=P0(X+1.1+u*.6,Y);if(a[1]<hz||a[1]>h)continue;g.beginPath();g.moveTo(a[0],a[1]);g.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2-1.5-u*2,b[0],b[1]);g.stroke();}}
   const poly=(pts,fill,stroke,lw)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||1;g.stroke();}};
   const line=(pts,col,lw)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.strokeStyle=col;g.lineWidth=lw;g.lineCap='round';g.lineJoin='round';g.stroke();};
   const anc={};
