@@ -1,6 +1,6 @@
 # Delphine Game
 
-Trois jeux gratuits et libres dans une même application : **Les tubes** (tri de liquides colorés), **La bille** (course en penchant le téléphone) et **La course de l'incroyable** (régate à la voile).
+Quatre jeux gratuits et libres dans une même application : **Les tubes** (tri de liquides colorés), **La bille** (course en penchant le téléphone), **La course de l'incroyable** (régate à la voile) et **L'atelier des réglages** (apprendre à régler un voilier).
 
 ## Les tubes
 - Touchez un tube : sa couleur du dessus part dans le circuit.
@@ -23,6 +23,11 @@ Trois jeux gratuits et libres dans une même application : **Les tubes** (tri de
 - Départ au compte à rebours, bouée au vent à laisser à bâbord, porte et arrivée ; 1 ou 2 tours.
 - Règles de priorité simplifiées (10, 11, 12, 13, 18, 31) avec tours de pénalité.
 - Seul contre deux robots, ou en ligne jusqu'à 6 avec le même mot de salon (même serveur public, mêmes précautions que ci-dessus).
+
+## L'atelier des réglages
+- Jeu pédagogique : un vent (force, direction) et un cap sont imposés. Réglez écoutes de GV et de foc, hale-bas, Cunningham, drisse, pataras, ris, bordure, chariots de foc et de GV, dérive, rappel de l'équipage et cap.
+- Une petite caméra par réglage (penons, creux de la voile, cintrage du mât, plis…), vitesse, gîte et performance en direct.
+- Quand tout est bien réglé, le vent change. Un mode expert cache les aides.
 
 ## Jouer
 Ouvrez `index.html` dans un navigateur, ou installez l'application Android.
