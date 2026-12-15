@@ -113,11 +113,11 @@ h2{font-size:28px}
 </style>
 </head>
 <body>
-<div id="menu" hidden><div><strong>Réglages</strong><button id="maj">Mettre à jour</button><p id="info" role="status"></p><p style="font-size:13px;text-align:left">« ? » : couleur cachée.<br>Anneau : seule cette couleur entre.<br>Il faut 4 doses identiques pour valider un tube.<br>Ne secouez pas trop fort : les tubes sont en verre !</p><button id="close">Fermer</button></div></div>
+<div id="menu" hidden><div><strong>Réglages</strong><button id="maj">Mettre à jour</button><p id="info" role="status"></p><p style="font-size:13px;text-align:left">« ? » : diamant caché.<br>Ruban : seule cette couleur entre.<br>Il faut 4 diamants identiques pour fermer un sac.<br>Ne secouez pas trop fort : les sacs vont se déchirer !</p><button id="close">Fermer</button></div></div>
 <section id="home">
 <button id="hgear" class="gearbtn" aria-label="Réglages">⚙️</button>
 <h2>Delphine Game</h2>
-<button class="card" id="go-tubes"><span>🧪</span><b>Les tubes</b><small>Triez les liquides colorés</small></button>
+<button class="card" id="go-tubes"><span>💎</span><b>Les diamants</b><small>Triez les diamants dans les sacs</small></button>
 <button class="card" id="go-bille"><span>⚪</span><b>La bille</b><small>Course à deux, en penchant le téléphone</small></button>
 <button class="card" id="go-voile"><span>⛵</span><b>La course de l'incroyable</b><small>Régate à la voile, seul ou en ligne</small></button>
 <button class="card" id="go-regl"><span>🎛️</span><b>L'atelier des réglages</b><small>Apprenez à régler un voilier, avec une caméra par réglage</small></button>
@@ -208,10 +208,10 @@ nav button:disabled{opacity:.4}
 #menu div{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:22px;width:280px;display:grid;gap:12px}
 #menu button{font:600 15px system-ui,sans-serif;padding:11px;border-radius:22px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 </style>
-<canvas id="cv" aria-label="Circuit et tubes"></canvas>
+<canvas id="cv" aria-label="Tapis roulant et sacs"></canvas>
 <p id="msg" role="status"></p>
 <nav>
-<button id="undo">↶ Annuler</button><button id="redo">⟲ Recommencer</button><button id="extra">＋ Tube</button><button id="next" hidden>Niveau suivant →</button>
+<button id="undo">↶ Annuler</button><button id="redo">⟲ Recommencer</button><button id="extra">＋ Sac</button><button id="next" hidden>Niveau suivant →</button>
 </nav>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -296,7 +296,7 @@ function makeLevel(n){
 }
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
-const VERSION=16,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=17,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
@@ -402,44 +402,75 @@ function glass(tint,base){return new T.ShaderMaterial({transparent:true,depthWri
   vertexShader:'varying vec3 n,v,o;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=-p.xyz;o=normal;gl_Position=projectionMatrix*p;}',
   fragmentShader:'uniform vec3 tint;uniform float base;varying vec3 n,v,o;void main(){vec3 N=normalize(n);if(!gl_FrontFacing)N=-N;float f=pow(1.-abs(dot(N,normalize(v))),2.2);float s=smoothstep(.93,.99,dot(N,normalize(vec3(-.55,.2,.8))))*.75+smoothstep(.96,1.,dot(N,normalize(vec3(.6,.15,.75))))*.35;gl_FragColor=vec4(mix(tint,vec3(1.),min(1.,f+s)),clamp(base+f*.6+s,0.,.92));}'});}
 const GLASS=glass(0x9fd0ff,.07),PIPE=glass(0x7fb8e8,.12),PIPE_RING=glass(0x7fb8e8,.12),LOCKED=glass(0x55677d,.55);
+const BAG=glass(0xf2fbff,.1);
+const RIB=new T.MeshStandardMaterial({color:lin('#f2c14e'),roughness:.35,metalness:.6});
+const GEMGEO=new T.LatheGeometry([[0,-.95],[.3,-.55],[.8,0],[1,.18],[.92,.34],[.5,.5],[0,.5]].map(p=>new T.Vector2(p[0],p[1])),8);
+const GEM=COL.map(c=>new T.MeshStandardMaterial({color:lin(c),roughness:.07,metalness:.3,envMapIntensity:1.7,flatShading:true,side:T.DoubleSide,emissive:lin(c).multiplyScalar(.28)}));
+const GEMH=new T.MeshStandardMaterial({color:lin('#5d6b82'),roughness:.4,metalness:.1,flatShading:true,side:T.DoubleSide,emissive:lin('#5d6b82').multiplyScalar(.15)});
+const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c);})();
 const HID=new T.MeshStandardMaterial({color:lin('#5d6b82'),roughness:.5,emissive:lin('#5d6b82').multiplyScalar(.12),side:T.DoubleSide});
 const CYL=new T.CylinderGeometry(RL,RL,1,32),HEMI=new T.SphereGeometry(RL,32,12,0,Math.PI*2,Math.PI/2,Math.PI/2),
   DISC=new T.CircleGeometry(RL,32).rotateX(-Math.PI/2),BALL=new T.SphereGeometry(1,14,10);
 function mesh(geo,mat,parent=scene,order=0){const m=new T.Mesh(geo,mat);m.renderOrder=order;parent.add(m);return m;}
 // circuit : angles arrondis en moyennant le tracé
 function smooth(s,z=0){let x=0,y=0;for(let k=-2;k<=2;k++){const p=at(s+k*5);x+=p[0];y+=p[1];}return V(x/5,y/5,z);}
-let pipe=null;
+let pipe=null,beltR=1;
+const beltTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#2a303b';x.fillRect(0,0,64,64);x.strokeStyle='#454e5d';x.lineWidth=6;
+  for(let k=-1;k<3;k++){x.beginPath();x.moveTo(6,k*32+26);x.lineTo(32,k*32+8);x.lineTo(58,k*32+26);x.stroke();}
+  x.fillStyle='#161a21';x.fillRect(0,0,6,64);x.fillRect(58,0,6,64);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t;})();
+const BELTMAT=new T.MeshStandardMaterial({map:beltTex,roughness:.9,metalness:0,envMapIntensity:.12,side:T.DoubleSide});
+const RAILMAT=new T.MeshStandardMaterial({color:0xb9c4d0,roughness:.3,metalness:.8});
+function buildBelt(){
+  const n=Math.ceil(LEN/4),P=[],W2=15;beltR=Math.max(1,Math.round(LEN/36));
+  for(let k=0;k<n;k++)P.push(smooth(k*LEN/n,-3));
+  const pos=[],uv=[],idx=[];
+  for(let k=0;k<=n;k++){const a=P[k%n],b=P[(k+1)%n],c=P[(k+n-1)%n];let tx=b.x-c.x,ty=b.y-c.y;const l=Math.hypot(tx,ty)||1;tx/=l;ty/=l;
+    pos.push(a.x-ty*W2,a.y+tx*W2,-3,a.x+ty*W2,a.y-tx*W2,-3);uv.push(0,k/n*beltR,1,k/n*beltR);}
+  for(let k=0;k<n;k++){const a=2*k;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  const grp=new T.Group(),bm=new T.Mesh(g,BELTMAT);bm.renderOrder=3;grp.add(bm);
+  for(const sd of[-1,1]){const pts=P.map((a,k)=>{const b=P[(k+1)%n],c=P[(k+n-1)%n];let tx=b.x-c.x,ty=b.y-c.y;const l=Math.hypot(tx,ty)||1;return new T.Vector3(a.x-ty/l*(W2+1.5)*sd,a.y+tx/l*(W2+1.5)*sd,-2);});
+    const r=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts,true),n,2.4,8,true),RAILMAT);r.renderOrder=3;grp.add(r);}
+  return grp;
+}
 function buildScene(){
   renderer.setSize(W,H,false);cv.style.aspectRatio=W+'/'+H;
   // la grille entière tient dans la hauteur de l'écran
   cv.style.width='min(100%, calc((100vh - 215px) * '+(W/H)+'))';cv.style.margin='6px auto 0';
   const dist=H/2/Math.tan(7*Math.PI/180);cam.aspect=W/H;cam.far=dist*2;cam.position.set(0,dist*Math.sin(TILT),dist*Math.cos(TILT));cam.lookAt(0,0,0);cam.updateProjectionMatrix();
-  if(pipe){scene.remove(pipe);pipe.geometry.dispose();}
-  const pts=[];for(let s=0;s<LEN;s+=5)pts.push(smooth(s));
-  pipe=mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts,true,'centripetal'),pts.length*2,11.5,16,true),PIPE_RING,scene,3);
+  if(pipe){scene.remove(pipe);pipe.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
+  pipe=buildBelt();scene.add(pipe);
 }
 const views=[];
+function bagProfile(JH){const pts=[],n=26;
+  for(let k=0;k<=n;k++){const y=JH*k/n;let r;
+    if(y<R)r=Math.sqrt(Math.max(0,R*R-(R-y)*(R-y)))*.97;
+    else{const t=(y-R)/(JH-R);r=R*(1+.05*Math.sin(Math.PI*Math.min(1,t*1.1)))*(1-.2*Math.max(0,t-.75)/.25);}
+    pts.push(new T.Vector2(Math.max(.01,r),y));}
+  return pts;}
 function tubeView(cap){
   const JH=tall(cap),root=new T.Group();scene.add(root);
-  const wall=mesh(new T.CylinderGeometry(R,R,JH-R,40,1,true),GLASS,root,4);wall.position.y=(JH+R)/2;
-  const bottom=mesh(new T.SphereGeometry(R,40,16,0,Math.PI*2,Math.PI/2,Math.PI/2),GLASS,root,4);bottom.position.y=R;
-  const lip=mesh(new T.TorusGeometry(R+.5,2.2,10,40),new T.MeshStandardMaterial({color:0xcfe8ff,roughness:.1,metalness:.3}),root);lip.rotation.x=Math.PI/2;lip.position.y=JH;
-  const ring=mesh(new T.TorusGeometry(R+1,5,12,40),LIQ[0],root);ring.rotation.x=Math.PI/2;ring.position.y=JH-3;
-  const nozzle=mesh(new T.CylinderGeometry(10.5,10.5,17,20,1,true),PIPE,root,5);nozzle.position.y=JH+10.5;
-  const cork=mesh(new T.CylinderGeometry(R+1,R-3,13,32),new T.MeshStandardMaterial({color:lin('#b9824d'),roughness:.8}),root);cork.position.y=JH+3;
-  const segs=[0,1,2,3,4].map(()=>mesh(CYL,LIQ[0],root));
-  const hemi=mesh(HEMI,LIQ[0],root);hemi.position.y=BOT+2;
-  const surf=mesh(DISC,SURF[0],root,1);
-  const bubbles=[0,1,2,3,4].map(()=>mesh(BALL,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.45,depthTest:false}),root,2));
-  const splash=[0,1,2,3,4,5].map(()=>mesh(BALL,LIQ[0],root));
-  const marks=[0,1,2,3,4].map(u=>{const m=new T.Sprite(new T.SpriteMaterial({map:textTex('?'),transparent:true,depthTest:false}));m.scale.set(16,26,1);m.position.set(0,2+Math.max(BOT,(u+.5)*UH),R);m.renderOrder=6;root.add(m);return m;});
+  const wall=mesh(new T.LatheGeometry(bagProfile(JH),40),BAG,root,4);
+  const lip=mesh(new T.TorusGeometry(R*.8,1.7,8,32),RAILMAT,root);lip.rotation.x=Math.PI/2;lip.position.y=JH;
+  const ring=mesh(new T.TorusGeometry(R*.84,4,12,40),LIQ[0],root);ring.rotation.x=Math.PI/2;ring.position.y=JH-4;
+  const nozzle=mesh(new T.CylinderGeometry(9,11,17,20,1,true),PIPE,root,5);nozzle.position.y=JH+10.5;
+  const cork=mesh(new T.CylinderGeometry(R*.55,R*.8,10,24),RIB,root);cork.position.y=JH-1;
+  const gems=Array.from({length:cap},()=>{const m=mesh(GEMGEO,GEM[0],root,1);m.scale.set(10,13,10);return{m,ox:0,oy:0,vx:0,vy:0,rz:0,vr:0};});
+  const glows=Array.from({length:cap},()=>{const s=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,depthTest:false,blending:T.AdditiveBlending}));s.scale.set(26,26,1);s.renderOrder=3;root.add(s);return s;});
+  const sparks=Array.from({length:3},()=>{const s=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,depthTest:false,blending:T.AdditiveBlending,color:0xffffff}));s.renderOrder=7;s.visible=false;root.add(s);return{s,t:0,x:0,y:0};});
+  const marks=Array.from({length:cap},(_,u)=>{const m=new T.Sprite(new T.SpriteMaterial({map:textTex('?'),transparent:true,depthTest:false}));m.scale.set(16,26,1);m.position.set(0,2+Math.max(BOT,(u+.5)*UH),R);m.renderOrder=6;root.add(m);return m;});
   const label=new T.Sprite(new T.SpriteMaterial({transparent:true,depthTest:false}));label.scale.set(38,64,1);label.position.set(0,JH/2,R);label.renderOrder=6;root.add(label);
-  return{root,cap,wall,bottom,ring,cork,segs,hemi,surf,bubbles,splash,marks,label};
+  return{root,cap,wall,ring,cork,gems,glows,sparks,marks,label,prev:0};
 }
 const texts={};
 function textTex(s){if(!texts[s]){const c=document.createElement('canvas');c.width=96;c.height=160;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.font='700 110px system-ui';x.fillText(s,48,80);texts[s]=new T.CanvasTexture(c);}return texts[s];}
 function lockTex(n){if(!texts[n]){const c=document.createElement('canvas');c.width=96;c.height=160;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.font='56px system-ui';x.fillText('🔒',48,52);x.font='700 54px system-ui';x.fillText(n,48,120);texts[n]=new T.CanvasTexture(c);}return texts[n];}
-let streams=[];
+const fly=[];
+function posOf(d,u,z){const a=box(d.from);
+  if(u<d.U){const f=u/d.U,y=a.ty+d.U-u;return V(a.cx+lean(d.from,y),y,z*f);}
+  if(d.to===null||u<d.U+d.R)return smooth(a.port+u-d.U,z);
+  const b=box(d.to),f=Math.min(1,(u-d.U-d.R)/d.D),y=b.ty+d.D*f;return V(b.cx+lean(d.to,y),y,z*(1-f));}
+function clink(){try{if(!actx2)return;const o=actx2.createOscillator(),g=actx2.createGain();o.type='triangle';o.frequency.value=2200+Math.random()*900;g.gain.value=.05;g.gain.setTargetAtTime(.0001,actx2.currentTime+.01,.04);o.connect(g);g.connect(actx2.destination);o.start();o.stop(actx2.currentTime+.15);}catch(e){}}
 let push=0,lastDraw=0;
 const sway=[],LEAN=.17;
 addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;
@@ -451,7 +482,9 @@ function swing(dt){
 const lean=(i,y)=>(sway[i]?sway[i].s:0)*Math.max(0,y-box(i).y);
 function draw(now){
   const t=now/1000;
-  swing(Math.min(.04,(now-lastDraw)/1000));lastDraw=now;
+  const dtD=Math.min(.04,Math.max(0,(now-lastDraw)/1000));swing(dtD);lastDraw=now;
+  beltTex.offset.y-=speed()*(busy()?1:.35)*dtD*beltR/LEN;
+  BELTMAT.emissive.set(doses.length>=BELT?0x4a1208:0x000000);
   state.jars.forEach((j,i)=>{if(views[i]&&views[i].cap===j.cap)return;if(views[i])scene.remove(views[i].root);views[i]=tubeView(j.cap);});
   views.forEach((v,i)=>{
     const j=state.jars[i];v.root.visible=!!j&&!broken;if(!j)return;
@@ -460,53 +493,42 @@ function draw(now){
     if(shake.i===i&&now<shake.t)base.x+=Math.sin(now/25)*4;
     v.root.matrixAutoUpdate=false;v.root.matrix.set(1,-sk,0,base.x+sk*JH, 0,1,0,base.y, 0,0,1,0, 0,0,0,1);v.root.matrixWorldNeedsUpdate=true;
     const locked=j.lock>state.done;
-    v.wall.material=v.bottom.material=locked?LOCKED:GLASS;
+    v.wall.material=locked?LOCKED:BAG;
     v.label.visible=locked;if(locked){const tx=lockTex(j.lock-state.done);if(v.label.material.map!==tx){v.label.material.map=tx;v.label.material.needsUpdate=true;}}
     v.cork.visible=j.done&&!filling(i);
-    const real=disp[i]||[],q=real.map((c,n)=>n<j.h*N?-1:c),px=UH/N,y=n=>2+Math.max(BOT,n*px);
-    const liq=c=>c<0?HID:LIQ[c];
-    v.marks.forEach((m,u)=>m.visible=u<j.h&&!locked);
-    let k=0,s=0;
-    while(k<q.length&&s<5){const c=q[k];let e=k;while(e<q.length&&q[e]===c)e++;
-      const y0=y(k),y1=y(e),m=v.segs[s++];m.visible=y1>y0;m.material=liq(c);m.scale.y=y1-y0;m.position.y=(y0+y1)/2;k=e;}
-    while(s<5)v.segs[s++].visible=false;
-    const full=q.length>0,top=full?y(q.length):0,moving=pouring(i)||disp[i].length!==j.b.length*N;
-    v.hemi.visible=v.surf.visible=full;
-    if(full){v.hemi.material=liq(q[0]);v.hemi.scale.y=Math.min(1,q.length*px/BOT)*BOT/RL;
-      v.surf.material=q[q.length-1]<0?HID:SURF[q[q.length-1]];v.surf.position.y=top+.3;
-      const w=moving?.13:.025;v.surf.rotation.set(Math.sin(t*5+i)*w,0,Math.cos(t*4+i*2)*w);}
-    v.bubbles.forEach((b,n)=>{const f=(t*(moving?.9:.12)+n*.21+i*.37)%1,hh=BOT+f*(top-BOT-4);
-      b.visible=full&&(moving||n<2)&&top>BOT+6;b.position.set(Math.sin(n*2.7+i+t)*11,hh,RL+1);b.scale.setScalar(1+n%3*.7);});
-    const landing=doses.some(d=>d.to===i&&d.p-d.in*GAP>d.U+d.R+d.D*.8);
-    v.splash.forEach((b,n)=>{const f=(t*2.6+n/6)%1,a2=n*1.05+i;b.visible=landing;
-      if(landing){b.material=LIQ[real.length?real[real.length-1]:state.jars[i].b[0]];b.position.set(Math.cos(a2)*f*15,Math.max(BOT,q.length*px)+2+Math.sin(f*Math.PI)*13,Math.sin(a2)*f*15);b.scale.setScalar(2.6*(1-f)+.5);}});
+    const real=disp[i]||[];
+    const cols=j.b.slice();for(const d of doses.filter(d=>d.from===i&&d.p<=0).sort((a,b)=>a.p-b.p))cols.push(d.c);
+    const cnt=locked?0:Math.min(cols.length,Math.ceil(real.length/N));
+    v.marks.forEach((m,u)=>m.visible=u<j.h&&u<cnt&&!locked);
+    if(cnt>v.prev){ // un diamant tombe dans le sac : les autres s'entrechoquent
+      for(let n=0;n<cnt-1;n++){const g=v.gems[n];g.vy-=40/(cnt-n);g.vx+=(Math.random()-.5)*60;g.vr+=(Math.random()-.5)*7;}
+      const sp=v.sparks.find(s=>s.t<=0)||v.sparks[0];sp.t=.5;sp.x=(Math.random()-.5)*10;sp.y=2+Math.max(BOT,(cnt-.2)*UH);clink();}
+    v.prev=cnt;
+    v.gems.forEach((g,n)=>{const on=n<cnt;g.m.visible=on;if(!on){g.ox=g.oy=g.vx=g.vy=g.rz=g.vr=0;return;}
+      g.m.material=n<j.h?GEMH:GEM[cols[n]];
+      g.vx+=(-g.ox*90-g.vx*5-sway[i].v*9)*dtD;g.vy+=(-g.oy*90-g.vy*5)*dtD;g.vr+=(-g.rz*70-g.vr*4)*dtD;
+      g.ox+=g.vx*dtD;g.oy+=g.vy*dtD;g.rz+=g.vr*dtD;
+      g.m.position.set((n%2?1:-1)*3.5+g.ox,3+Math.max(BOT,(n+.5)*UH)+g.oy,0);
+      g.m.rotation.set(0,t*.9+n*1.3+i,g.rz+(n%2?.1:-.1));});
+    // deux couleurs qui se touchent se mêlent : une lueur mélangée entre les deux diamants
+    v.glows.forEach((s,n)=>{const a=cols[n],b=cols[n+1],ok=n+1<cnt&&a!==b&&n>=j.h;s.visible=ok;
+      if(ok){s.material.color.set(COL[a]).lerp(new T.Color(COL[b]),.5);s.material.opacity=.5+.3*Math.sin(t*4+n+i);s.position.set(0,3+Math.max(BOT,(n+1)*UH),2);}});
+    v.sparks.forEach(sp=>{if(sp.t>0){sp.t-=dtD;sp.s.visible=sp.t>0;sp.s.position.set(sp.x,sp.y,R);const k=Math.max(0,sp.t/.5);sp.s.scale.setScalar(8+22*(1-k));sp.s.material.opacity=k;}});
   });
-  // le liquide en mouvement : un filet continu qui ondule
-  streams.forEach(m=>{scene.remove(m);if(m.geometry!==BALL)m.geometry.dispose();});streams=[];
-  for(const d of doses){
-    const a=box(d.from),z=d.o,end=d.to===null?Infinity:d.U+d.R+d.D;
-    const hi=Math.min(end,d.p-d.in*GAP),lo=Math.max(0,d.p-N*GAP);
-    if(hi<=lo)continue;
-    const pos=u=>{
-      if(u<d.U){const f=u/d.U,y=a.ty+d.U-u;return V(a.cx+lean(d.from,y),y,z*f);}
-      if(d.to===null||u<d.U+d.R)return smooth(a.port+u-d.U,z);
-      const b=box(d.to),f=Math.min(1,(u-d.U-d.R)/d.D);const y=b.ty+d.D*f;return V(b.cx+lean(d.to,y),y,z*(1-f));};
-    const n=Math.max(2,Math.ceil((hi-lo)/7)),pts=[];
-    for(let k=0;k<=n;k++){const u=lo+(hi-lo)*k/n,p=pos(u);p.y+=Math.sin(u/11-t*9)*.9;pts.push(p);}
-    const m=mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),n*2,9,12,false),LIQ[d.c]);streams.push(m);
-    for(const p of [pts[0],pts[n]]){const b=mesh(BALL,LIQ[d.c]);b.position.copy(p);b.scale.setScalar(9);streams.push(b);}
-  }
-  PIPE_RING.uniforms.tint.value.set(doses.length>=BELT?0xff8a6a:0x7fb8e8);
+  // les diamants en route sur le tapis roulant
+  const need=doses.filter(d=>d.p>0&&(d.to===null||d.p<d.U+d.R+d.D));
+  while(fly.length<need.length){const m=mesh(GEMGEO,GEM[0],scene,2);m.scale.set(10,13,10);fly.push(m);}
+  fly.forEach((m,k)=>{const d=need[k];m.visible=!!d;if(!d)return;m.material=GEM[d.c];m.position.copy(posOf(d,d.p,7));m.rotation.set(t*3+k,t*4+k,t*2);});
   renderer.render(scene,cam);
 }
-const HINTS={3:'Nouveau : couleurs cachées « ? ».',6:'Nouveau : un anneau de couleur impose la couleur acceptée.',10:'Nouveau : des tubes de 5 et de 3 doses. Il faut 4 doses pour valider.',16:'Nouveau : le circuit ne contient plus que 6 doses.',45:'Nouveau : le circuit ne contient plus que 5 doses.'};
+const HINTS={3:'Nouveau : diamants cachés « ? ».',6:'Nouveau : un ruban de couleur impose la couleur acceptée.',10:'Nouveau : des sacs de 5 et de 3 diamants. Il faut 4 diamants pour fermer un sac.',16:'Nouveau : le tapis ne porte plus que 6 diamants.',45:'Nouveau : le tapis ne porte plus que 5 diamants.'};
 function status(){
-  if(broken){$('msg').textContent='💥 Patatras ! Vous avez secoué trop fort : les tubes sont cassés.';$('undo').disabled=true;$('extra').disabled=true;$('next').hidden=true;return;}
+  if(broken){$('msg').textContent='💥 Patatras ! Vous avez secoué trop fort : les sacs sont déchirés.';$('undo').disabled=true;$('extra').disabled=true;$('next').hidden=true;return;}
   const won=state.done===colors&&!doses.length;
   const stuck=!won&&doses.length>=BELT&&!busy()&&!doses.some(d=>state.jars.some((_,i)=>accepts(i,d.c)));
   $('lvl').textContent='Niveau '+level;$('prog').textContent=state.done+' / '+colors;
   $('next').hidden=!won;$('undo').disabled=!history.length||won||!undos;$('undo').textContent='↶ Annuler ('+undos+')';$('extra').hidden=level>BONUS_UNTIL;$('extra').disabled=used||won;
-  $('msg').textContent=won?'Bravo, niveau réussi ! 🎉':stuck?'Circuit bloqué : annulez ou recommencez.':HINTS[level]&&!history.length?HINTS[level]:level===1&&!history.length?'Touchez des tubes : leur couleur du dessus part sur le circuit.':'Sur le circuit : '+doses.length+' / '+BELT+(doses.length>=BELT?' (plein)':'');
+  $('msg').textContent=won?'Bravo, niveau réussi ! 🎉':stuck?'Tapis bloqué : annulez ou recommencez.':HINTS[level]&&!history.length?HINTS[level]:level===1&&!history.length?'Touchez un sac : les diamants du dessus partent sur le tapis roulant.':'Sur le tapis : '+doses.length+' / '+BELT+(doses.length>=BELT?' (plein)':'');
 }
 let broken=false,shaken=0,lastShake=0,warned=0,actx2,fx=null,fxId=0;
 const grav={x:0,y:0,z:0};let gravOk=false;
