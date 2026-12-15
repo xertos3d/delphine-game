@@ -27,6 +27,7 @@ Quatre jeux gratuits et libres dans une même application : **Les tubes** (tri d
 ## L'atelier des réglages
 - Jeu pédagogique : un vent (force, direction) et un cap sont imposés. Réglez écoutes de GV et de foc, hale-bas, Cunningham, drisse, pataras, ris, bordure, chariots de foc et de GV, dérive, rappel de l'équipage et cap.
 - Une petite caméra par réglage (penons, creux de la voile, cintrage du mât, plis…), vitesse, gîte et performance en direct.
+- Le bateau est vu de côté en 3D : voiles courbes, gîte, accélération, et le réglage choisi est entouré sur le bateau.
 - Quand tout est bien réglé, le vent change. Un mode expert cache les aides.
 
 ## Jouer
