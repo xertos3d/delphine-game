@@ -99,6 +99,15 @@ h2{font-size:28px}
 #rctl input{flex:1;height:40px;min-width:0}#rctl button{flex:1;font:700 15px system-ui,sans-serif;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px 4px}#rctl button.sel{border-color:#ffd21a}
 #retat{margin:2px 0;font-weight:700;min-height:18px;font-size:14px}#rinfo{margin:4px 0;font-size:13px;line-height:1.35}.ici{color:#9fc3e0}
 #rwin{position:absolute;left:12px;right:12px;bottom:12px;background:#08243bf5;border:2px solid #2be37a;border-radius:18px;padding:12px;z-index:5;text-align:center}
+@media (min-width:820px){
+#regl{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 450px;grid-template-rows:auto auto 1fr}
+#rsc{grid-column:1;grid-row:1;height:min(54vh,470px)}
+#rmission{grid-column:1;grid-row:2}
+#rchips{grid-column:1;grid-row:3;flex-wrap:wrap;overflow:visible;align-content:flex-start;padding:4px 10px}
+#rpanel{grid-column:2;grid-row:1/4;border-left:2px solid var(--line);padding:10px 12px}
+#rhud{right:466px}
+#rwin{right:470px}
+}
 #rwin h3{margin:0 0 4px}#rwin p{margin:0;font-size:13px}#rfiche{display:grid;grid-template-columns:1fr auto 1fr auto;gap:2px 8px;font-size:12px;text-align:left;margin:8px 0}#rfiche b{color:#ffd21a}
 @media (max-width:370px){#bquit{left:104px;bottom:74px!important}}
 </style>
@@ -287,7 +296,7 @@ function makeLevel(n){
 }
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
-const VERSION=15,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=16,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
