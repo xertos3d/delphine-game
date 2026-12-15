@@ -333,7 +333,7 @@ function makeLevel(n){
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
 let pro=false;try{pro=localStorage.getItem('billes-mode')==='pro'}catch(e){}
-const VERSION=19,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=20,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
@@ -555,13 +555,13 @@ function draw(now){
     for(let s=0;s<cntG;s++){const g=v.phys[s],row=Math.floor(s/6),col=s%6,n=Math.floor(s/KG),r=Math.floor((s%KG)/6);
       g.vx+=(-g.ox*110-g.vx*6-sway[i].v*6)*dtD;g.vy+=(-g.oy*110-g.vy*6)*dtD;g.vr+=(-g.rz*80-g.vr*5)*dtD;
       g.ox+=g.vx*dtD;g.oy+=g.vy*dtD;g.rz+=g.vr*dtD;
-      const lx=(col-2.5)*4.7+(row%2?1.2:-1.2)+g.ox,ly=9+row*2.4+g.oy;
+      const lx=(col-2.5)*4.3+(row%2?1.2:-1.2)+g.ox,ly=9+row*2.4+g.oy;
       let c=GEMCOL[real[Math.min(U-1,Math.floor(s*GPER))]];
       if(n<j.h)c=GREY;
       else{ // deux couleurs voisines se mêlent à leur frontière
         if(r<=1&&n>0&&n-1>=j.h&&real[(n-1)*N]!==real[n*N])c=tmpC.copy(c).lerp(GEMCOL[real[(n-1)*N]],.45);
         else if(r>=8&&(n+1)*N<U&&real[(n+1)*N]!==real[n*N])c=tmpC.copy(c).lerp(GEMCOL[real[(n+1)*N]],.45);}
-      putGem(base.x+sk*JH+lx-sk*ly,base.y+ly,0,g.ph,g.ph*1.7+t*.4,g.rz+(row%2?.15:-.15),4.4,5.6,c);}
+      putGem(base.x+sk*JH+lx-sk*ly,base.y+ly,0,.5+g.ph*.06,g.ph*.5,g.rz*.5,5.6,6.4,c);}
     v.glows.forEach((s,n)=>{const ok=!locked&&(n+1)*N<U&&n>=j.h&&real[n*N]!==real[(n+1)*N];s.visible=ok;
       if(ok){s.material.color.set(COL[real[n*N]]).lerp(new T.Color(COL[real[(n+1)*N]]),.5);s.material.opacity=.55+.3*Math.sin(t*4+n+i);s.position.set(0,29+24*n,4);}});
     v.sparks.forEach(sp=>{if(sp.t>0){sp.t-=dtD;sp.s.visible=sp.t>0;sp.s.position.set(sp.x,sp.y,R);const k=Math.max(0,sp.t/.5);sp.s.scale.setScalar(8+22*(1-k));sp.s.material.opacity=k;}});
