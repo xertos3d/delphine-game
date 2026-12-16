@@ -116,7 +116,7 @@ h2{font-size:28px}
 </style>
 </head>
 <body>
-<div id="menu" hidden><div><strong>Réglages</strong><button id="maj">Mettre à jour</button><p id="info" role="status"></p><p style="font-size:13px;text-align:left">« ? » : couleur cachée.<br>Anneau : seule cette couleur entre.<br>Il faut 4 doses identiques pour valider un tube.<br>Ne secouez pas trop fort : les tubes sont en verre !</p><button id="close">Fermer</button></div></div>
+<div id="menu" hidden><div><strong>Réglages</strong><div id="ver" style="margin:6px 0;font-size:14px;opacity:.85">Version …</div><button id="maj">Mettre à jour</button><p id="info" role="status"></p><p style="font-size:13px;text-align:left">« ? » : couleur cachée.<br>Anneau : seule cette couleur entre.<br>Il faut 4 doses identiques pour valider un tube.<br>Ne secouez pas trop fort : les tubes sont en verre !</p><button id="close">Fermer</button></div></div>
 <section id="home">
 <button id="hgear" class="gearbtn" aria-label="Réglages">⚙️</button>
 <h2>Delphine Game</h2>
@@ -329,7 +329,7 @@ function makeLevel(n){
 }
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
-const VERSION=31,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=32,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
@@ -652,7 +652,7 @@ cv.addEventListener('click',e=>{
 });
 function start(){repair();const l=makeLevel(level);state=l.s;colors=l.colors;history=[];used=false;undos=UNDOS;base=state.jars.length;layout(Math.ceil((base+1)/6));DOSE=LEN/BELT*.97;GAP=DOSE/N;buildScene();sync();status();}
 $('undo').onclick=()=>{const u=undos&&history.pop();if(u){undos--;({state,doses,disp,used}=u);status();}};
-$('gear').onclick=$('hgear').onclick=()=>{$('menu').hidden=false;$('info').textContent='Version '+VERSION;};
+$('gear').onclick=$('hgear').onclick=()=>{$('menu').hidden=false;$('info').textContent='';$('ver').textContent='Version '+VERSION;};
 $('close').onclick=()=>{$('menu').hidden=true;};
 $('maj').onclick=()=>{if(!window.Android){$('info').textContent='La mise à jour se fait dans l’application installée.';return;}
   $('info').textContent='Recherche en cours…';window.Android.update();};
