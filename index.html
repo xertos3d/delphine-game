@@ -326,7 +326,7 @@ function makeLevel(n){
 }
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
-const VERSION=26,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=27,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
@@ -488,6 +488,8 @@ void main(){if(vY>level)discard;vec3 c=vec3(0.);float w=0.;
 const texts={};
 function textTex(s){if(!texts[s]){const c=document.createElement('canvas');c.width=96;c.height=160;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.font='700 110px system-ui';x.fillText(s,48,80);texts[s]=new T.CanvasTexture(c);}return texts[s];}
 function lockTex(n){if(!texts[n]){const c=document.createElement('canvas');c.width=96;c.height=160;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.font='56px system-ui';x.fillText('🔒',48,52);x.font='700 54px system-ui';x.fillText(n,48,120);texts[n]=new T.CanvasTexture(c);}return texts[n];}
+const LINC=COL.map(c=>{const k=new T.Color(c).convertSRGBToLinear();return[k.r,k.g,k.b];});
+const STREAMMAT=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.04,metalness:0,envMapIntensity:1.1,emissive:0x222222,transparent:true,opacity:.95});
 let streams=[];const jets=[];for(let k=0;k<80;k++){const m=new T.Mesh(BALL,LIQ[0]);m.renderOrder=5;m.visible=false;scene.add(m);jets.push(m);}
 let push=0,lastDraw=0;
 const sway=[],LEAN=.17;
@@ -542,8 +544,17 @@ function draw(now){
       const b=box(d.to),f=Math.min(1,(u-d.U-d.R)/d.D);const y=b.ty+d.D*f;return V(b.cx+lean(d.to,y),y,z*(1-f));};
     const n=Math.max(2,Math.ceil((hi-lo)/7)),pts=[];
     for(let k=0;k<=n;k++){const u=lo+(hi-lo)*k/n,p=pos(u);p.y+=Math.sin(u/11-t*9)*.9;pts.push(p);}
-    const m=mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),n*2,9,12,false),LIQ[d.c]);streams.push(m);
-    for(const p of [pts[0],pts[n]]){const b=mesh(BALL,LIQ[d.c]);b.position.copy(p);b.scale.setScalar(9);streams.push(b);}
+    const SEG=n*2,geo=new T.TubeGeometry(new T.CatmullRomCurve3(pts),SEG,9,12,false);
+    const near=(sgn)=>{let best=null,bd=1e9;for(const o of doses){if(o===d)continue;const dp=(o.p-d.p)*sgn;if(dp>0&&dp<N*GAP*1.6&&dp<bd){bd=dp;best=o;}}return best;};
+    const nf=near(1),nb=near(-1),cA=LINC[d.c],col=new Float32Array((SEG+1)*13*3);
+    for(let r=0;r<=SEG;r++){const s=r/SEG;let c=cA;
+      const mixTo=(o,w)=>{const x=LINC[o.c];c=[c[0]+(x[0]-c[0])*w,c[1]+(x[1]-c[1])*w,c[2]+(x[2]-c[2])*w];};
+      if(nf&&s>.55){const w=.5*Math.pow((s-.55)/.45,1.6);mixTo(nf,w);}
+      if(nb&&s<.45){const w=.5*Math.pow((.45-s)/.45,1.6);mixTo(nb,w);}
+      for(let k=0;k<13;k++){const q=(r*13+k)*3;col[q]=c[0];col[q+1]=c[1];col[q+2]=c[2];}}
+    geo.setAttribute('color',new T.BufferAttribute(col,3));
+    const m=mesh(geo,STREAMMAT);streams.push(m);
+    for(const [p,s] of [[pts[0],0],[pts[n],1]]){const o=s?nf:nb,x=LINC[d.c],y=o?LINC[o.c]:x;const mt=STREAMMAT.clone();mt.vertexColors=false;mt.color.setRGB((x[0]+y[0])/2,(x[1]+y[1])/2,(x[2]+y[2])/2);const b=mesh(BALL,mt);b.position.copy(p);b.scale.setScalar(9);streams.push(b);}
   }
   // petit jet d'eau à la sortie du tube
   let ji=0;
