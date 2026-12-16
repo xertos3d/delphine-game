@@ -44,8 +44,10 @@ h2{font-size:28px}
 #bcount{position:absolute;top:28%;width:100%;text-align:center;font-size:64px}
 #btoast{position:absolute;top:80px;left:20px;right:30px;text-align:center;font-size:18px;color:#ffd21a}
 #bhud button{position:absolute;pointer-events:auto;bottom:18px}
-#bcal{left:12px}#bview{left:12px;bottom:74px!important}#bquit{left:140px}
-#bhud #bitem{right:14px;width:132px;height:96px;font-size:17px;background:#8b4fd1;border-color:#fff}
+#bview{left:50%;margin-left:-58px;bottom:78px!important}#bquit{left:50%;margin-left:-58px}
+#bhud #bitem{left:14px;bottom:26px;width:104px;height:104px;border-radius:50%;font-size:17px;background:#8b4fd1;border-color:#fff}
+#bjoy{position:absolute;right:16px;bottom:22px;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.14);border:3px solid rgba(255,255,255,.55);pointer-events:auto;touch-action:none}
+#bknob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 2px 8px #0006;pointer-events:none}
 #bhud #bitem:disabled{opacity:.4}
 #voile{position:fixed;inset:0;overflow:hidden;touch-action:none}
 #vcv{position:absolute;inset:0;width:100%;height:100%}
@@ -144,7 +146,7 @@ h2{font-size:28px}
 <div class="top"><span id="blap"></span><b id="bpos"></b><span id="btimer"></span></div>
 <div id="bgap"></div><div id="bbar"><i id="bdotother"></i><i id="bdotme"></i></div>
 <div id="bcount"></div><div id="btoast" hidden role="status"></div>
-<button id="bcal">⊕ Recentrer</button><button id="bview">👁 Vue</button><button id="bquit">Quitter</button><button id="bitem" disabled>—</button>
+<button id="bview">👁 Vue</button><button id="bquit">Quitter</button><button id="bitem" disabled>—</button><div id="bjoy" aria-label="Joystick"><i id="bknob"></i></div>
 </div>
 <div id="bend" class="bpanel" hidden><h2 id="bresult"></h2><p id="btime"></p><button id="bagain" class="go">Rejouer</button></div>
 </section>
@@ -332,7 +334,7 @@ function makeLevel(n){
 }
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
-const VERSION=40,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=41,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
@@ -842,13 +844,32 @@ function pickups(b,isMe,now){
 }
 // ---------- ordinateur (entraînement) ----------
 function bot(b,dt){
-  if(b.done)return;
-  for(const k of ['inv','slip','shield','boost'])b[k]=Math.max(0,b[k]-dt);
-  for(const o of drops)if(o.mine&&!b.shield&&!b.slip&&(b.x-o.x)**2+(b.z-o.z)**2<4){b.slip=1.6;}
-  const v=b.slip||b.inv?4:tr.bot||10.5;b.s=(b.s===undefined?b.i:b.s)+v*dt/(LEN/N);
-  const i=Math.floor(b.s)%N,p=P[i],l=Math.sin(b.s/17)*p.w*.35,f=b.s-Math.floor(b.s),n=P[(i+1)%N];
-  const x=p.x+(n.x-p.x)*f+p.nx*l,z=p.z+(n.z-p.z)*f+p.nz*l;
-  b.vx=(x-b.x)/dt;b.vz=(z-b.z)/dt;b.x+=(x-b.x);b.z+=(z-b.z);b.y=p.y+(n.y-p.y)*f+(p.gap?1:0);b.i=i;b.lap=Math.floor(b.s/N);
+  if(b.done){b.vx*=.98;b.vz*=.98;physics(b,0,0,dt);return;}
+  let fx=0,fz=0;
+  if(!b.air&&!b.dead){
+    const p=P[b.i],q=P[(b.i+(P[b.i].w<2?2:4))%N];let Ld=Math.sin((race?race.t:0)/3.1)*q.w*.3;
+    const iv=[],lim=p.w-R*.6,pref=Ld;
+    const add=(ax,az,bx,bz,y,m)=>{
+      if(Math.abs(b.y-y)>1.2)return;
+      const fa=(ax-b.x)*p.tx+(az-b.z)*p.tz,fb=(bx-b.x)*p.tx+(bz-b.z)*p.tz;
+      if(Math.max(fa,fb)<-1.2||Math.min(fa,fb)>9)return;
+      const la=(ax-p.x)*p.nx+(az-p.z)*p.nz,lb=(bx-p.x)*p.nx+(bz-p.z)*p.nz;iv.push([Math.min(la,lb)-m,Math.max(la,lb)+m]);};
+    for(const s of baffles)add(s.ax,s.az,s.bx,s.bz,s.y,R+.45);
+    for(const s of cones)add(s.ax,s.az,s.bx,s.bz,s.y,R+.5);
+    for(const o of drops)if(o.kind==='mur')add(o.ax,o.az,o.bx,o.bz,o.y,R+.45);
+    for(const o of holes)add(o.x,o.z,o.x,o.z,o.y,1.25);
+    if(iv.length){
+      let bestL=pref,bestS=1e9;
+      for(let c=-lim;c<=lim+1e-6;c+=.2){let pen=0;for(const [lo,hi] of iv){if(c>lo&&c<hi)pen+=1+Math.min(c-lo,hi-c);}const s=pen*100+Math.abs(c-pref);if(s<bestS){bestS=s;bestL=c;}}
+      Ld=bestL;
+    }
+    Ld=Math.max(-lim,Math.min(lim,Ld));
+    let tx=q.x+q.nx*Ld-b.x,tz=q.z+q.nz*Ld-b.z;
+    if(p.gap||q.gap){tx=p.tx;tz=p.tz;}
+    const l=Math.hypot(tx,tz)||1;fx=tx/l;fz=tz/l;
+    const cap=(b.inv?4:tr.bot||10.5)*Math.min(1,p.w/2.4);if(Math.hypot(b.vx,b.vz)>cap){fx=fz=0;}
+  }
+  physics(b,fx,fz,dt);
 }
 function bump(a,b){ // les billes se percutent ; chacun calcule son propre recul
   const dx=a.x-b.x,dz=a.z-b.z,d=Math.hypot(dx,dz);
@@ -980,18 +1001,11 @@ function draw(dt,now){
   renderer.render(scene,cam);
 }
 // ---------- commandes ----------
-const input={x:0,y:0},tilt={x:0,p:0,p0:null,has:false},touch={id:null,x:0,y:0,dx:0,dy:0},keys={};
-addEventListener('devicemotion',e=>{
-  const a=e.accelerationIncludingGravity;if(!a||a.x==null||a.y==null)return;
-  const roll=Math.atan2(-a.x,Math.hypot(a.y,a.z)),pitch=Math.atan2(a.y,a.z);
-  if(!tilt.has){tilt.x=roll;tilt.p=pitch;tilt.has=true;}
-  tilt.x+=(roll-tilt.x)*.45;tilt.p+=(pitch-tilt.p)*.45;
-});
+const input={x:0,y:0},joy={id:null,x:0,y:0},keys={};
 const clamp=v=>Math.max(-1,Math.min(1,v));
 function readInput(){
   let x=0,y=0;
-  if(tilt.has){if(tilt.p0===null)tilt.p0=tilt.p;x=clamp(tilt.x/.36);y=clamp((tilt.p0-tilt.p)/.32);}
-  if(touch.id!==null){x=clamp(touch.dx/60);y=clamp(-touch.dy/60);}
+  x=joy.x;y=joy.y;
   if(keys.ArrowLeft)x=-1;if(keys.ArrowRight)x=1;if(keys.ArrowUp)y=1;if(keys.ArrowDown)y=-1;
   input.x=x;input.y=y;
 }
@@ -1106,7 +1120,7 @@ function start(i,online){
   const [mine,his]=online?duel(net.id,color,online.peer,online.color):[color,(color+1)%COLORS.length];
   buildScene(COLORS[mine],COLORS[his],other.name);paint(mine,his);
   race={net:!!online,t:-3.5,sent:0,count:'',over:false,...online};
-  camH={x:P[me.i].tx,z:P[me.i].tz};fitKey='';turn(0);tilt.p0=null;mode='race';panel(null);q('btoast').hidden=true;
+  camH={x:P[me.i].tx,z:P[me.i].tz};fitKey='';turn(0);mode='race';panel(null);q('btoast').hidden=true;
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
 }
 function ending(){
@@ -1134,7 +1148,6 @@ function step(dt){
   turn(dt);
   const was=race.t;race.t+=dt;readInput();
   if(race.t<0){
-    tilt.p0=tilt.has?tilt.p:null;
     const c=String(Math.min(3,Math.ceil(-race.t)));if(c!==race.count){race.count=c;sound(440);}
     q('bcount').textContent=c;return;
   }
@@ -1147,7 +1160,7 @@ function step(dt){
     else{me.vx*=.98;me.vz*=.98;}
     physics(me,fx,fz,h);
     if(race.net)follow(h);else bot(other,h);
-    bump(me,other);
+    bump(me,other);if(!race.net)bump(other,me);
     if(!race.net&&!other.done&&other.lap>=laps()){other.done=race.t;ending();}
   }
   for(let k=drops.length-1;k>=0;k--)if(now-drops[k].born>12000){world.remove(drops[k].mesh);drops.splice(k,1);}
@@ -1171,14 +1184,17 @@ function loop(now){
   raf=requestAnimationFrame(loop);
 }
 const cv=q('bcv');
-cv.addEventListener('pointerdown',e=>{if(touch.id===null){touch.id=e.pointerId;touch.x=e.clientX;touch.y=e.clientY;touch.dx=touch.dy=0;cv.setPointerCapture(e.pointerId);}});
-cv.addEventListener('pointermove',e=>{if(e.pointerId===touch.id){touch.dx=e.clientX-touch.x;touch.dy=e.clientY-touch.y;}});
-for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(e.pointerId===touch.id)touch.id=null;});
+const jb=q('bjoy'),jk=q('bknob');
+function joyMove(e){const r=jb.getBoundingClientRect(),R0=r.width/2-8;let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const d=Math.hypot(dx,dy);if(d>R0){dx*=R0/d;dy*=R0/d;}
+  jk.style.transform='translate('+dx+'px,'+dy+'px)';const m=Math.min(1,d/R0);joy.x=d>6?dx/Math.max(1,Math.min(d,R0))*m:0;joy.y=d>6?-dy/Math.max(1,Math.min(d,R0))*m:0;}
+function joyEnd(e){if(e.pointerId!==joy.id)return;joy.id=null;joy.x=joy.y=0;jk.style.transform='';}
+jb.addEventListener('pointerdown',e=>{e.preventDefault();if(joy.id!==null)return;joy.id=e.pointerId;try{jb.setPointerCapture(e.pointerId);}catch(_){}joyMove(e);});
+jb.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joyMove(e);});
+jb.addEventListener('pointerup',joyEnd);jb.addEventListener('pointercancel',joyEnd);
 q('bille').addEventListener('pointerdown',()=>{try{actx=actx||new AudioContext();actx.resume()}catch(e){}});
 q('bsolo').onclick=()=>start(chosen,null);
 q('bduo').onclick=openLobby;
 q('bitem').addEventListener('pointerdown',useItem);
-q('bcal').onclick=()=>{tilt.p0=tilt.has?tilt.p:null;toast('Position de départ enregistrée.');};
 q('bquit').onclick=menu;
 q('bview').onclick=()=>{view=view==='top'?'suivi':'top';try{localStorage.setItem('bille-vue',view)}catch(e){}if(view!=='top')camH={x:P[me.i].tx,z:P[me.i].tz};toast(view==='top'?'Vue : tout le plateau':'Vue : derrière la bille');};
 q('bagain').onclick=()=>{if(race&&race.net)backLobby();else start(chosen,null);};
@@ -1189,7 +1205,7 @@ return{
   },
   // retour : d'un sous-écran vers le choix du circuit, puis vers l'accueil (true)
   back(){if(mode!=='menu'){menu();preview();return false;}cancelAnimationFrame(raf);return true;},
-  debug:{get me(){return me},get other(){return other},get race(){return race},get P(){return P},get mode(){return mode},net,step,draw,start,physics,TRACKS,input,keys,tr:()=>tr}
+  debug:{get me(){return me},get other(){return other},get race(){return race},get P(){return P},get mode(){return mode},net,step,draw,start,physics,TRACKS,input,keys,joy,bot,tr:()=>tr,get holes(){return holes},get baffles(){return baffles},get cones(){return cones}}
 };
 })();
 //FIN-BILLE
