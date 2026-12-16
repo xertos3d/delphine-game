@@ -326,7 +326,7 @@ function makeLevel(n){
 }
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
-const VERSION=25,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=26,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
@@ -471,7 +471,7 @@ function tubeView(cap){
     fragmentShader:`uniform sampler2D tex;uniform float level,mixw,time,px,cnt;varying float vY;varying vec3 vN,vV;
 vec3 samp(float y){float n=(y-2.)/px;return pow(texture2D(tex,vec2(clamp((n+.5)/cnt,0.,1.),.5)).rgb,vec3(2.2));}
 void main(){if(vY>level)discard;vec3 c=vec3(0.);float w=0.;
- for(int k=-3;k<=3;k++){float f=float(k)/3.;float wt=1.-abs(f)*.6;c+=samp(vY+f*mixw+sin(vY*.35+time*3.+f*2.)*mixw*.2)*wt;w+=wt;}
+ for(int k=-5;k<=5;k++){float f=float(k)/5.;float wt=1.-abs(f)*.5;c+=samp(vY+f*mixw+sin(vY*.35+time*3.+f*2.)*mixw*.2)*wt;w+=wt;}
  c/=w;vec3 N=normalize(vN);float fr=pow(1.-abs(dot(N,normalize(vV))),2.);
  float sp=smoothstep(.9,.99,dot(N,normalize(vec3(-.5,.3,.8))))*.8+smoothstep(.95,1.,dot(N,normalize(vec3(.6,.1,.75))))*.35;
  float dep=smoothstep(0.,1.,(level-vY)/60.);
@@ -514,14 +514,14 @@ function draw(now){
     v.cork.visible=j.done&&!filling(i);
     const real=disp[i]||[],q=real.map((c,n)=>n<j.h*N?-1:c),px=UH/N,y=n=>2+Math.max(BOT,n*px);
     v.marks.forEach((m,u)=>m.visible=u<j.h&&!locked);
-    const nowMs=performance.now(),an=mixAnim[i];let kk=1;if(an){kk=Math.min(1,(nowMs-an.t0)/1500);if(kk>=1)delete mixAnim[i];}
+    const nowMs=performance.now(),an=mixAnim[i];let kk=1;if(an){kk=Math.min(1,(nowMs-an.t0)/2200);if(kk>=1)delete mixAnim[i];}
     const ek=kk*kk*(3-2*kk),cnt=v.cap*N,col=n=>{let r=q[Math.min(q.length-1,n)];if(r<0)return[93,107,130];let rgb=COLRGB[r];
-      if(an&&n>=an.start&&n<q.length){const o=COLRGB[n<an.mid?an.tc:an.c],m=COLRGB[an.m];rgb=[o[0]+(m[0]-o[0])*ek,o[1]+(m[1]-o[1])*ek,o[2]+(m[2]-o[2])*ek];}return rgb;};
+      if(an&&n>=an.start&&n<q.length){const o=COLRGB[n<an.mid?an.tc:an.c],m=COLRGB[an.m];rgb=m;}return rgb;};
     for(let n=0;n<cnt;n++){const c=q.length?col(n):[0,0,0];v.data[n*4]=c[0];v.data[n*4+1]=c[1];v.data[n*4+2]=c[2];v.data[n*4+3]=255;}
     v.tex.needsUpdate=true;
     const full=q.length>0,top=full?y(q.length):0,moving=pouring(i)||disp[i].length!==j.b.length*N||!!an;
     v.liq.visible=v.surf.visible=full;
-    if(full){const u=v.liq.material.uniforms;u.level.value=top;u.time.value=t;u.mixw.value=3.2+(an?16*(1-ek):0);
+    if(full){const u=v.liq.material.uniforms;u.level.value=top;u.time.value=t;u.mixw.value=7+(an?20*(1-ek):0);
       const tc=col(q.length-1);v.surfMat.color.setRGB(tc[0]/255,tc[1]/255,tc[2]/255).convertSRGBToLinear().lerp(new T.Color(1,1,1),.12);v.surfMat.emissive.copy(v.surfMat.color).multiplyScalar(.2);
       v.surf.position.y=top+.3;const w=moving?(an?.2:.13):.025;v.surf.rotation.set(Math.sin(t*5+i)*w,0,Math.cos(t*4+i*2)*w);}
     v.bubbles.forEach((b,n)=>{const f=(t*(moving?.9:.12)+n*.21+i*.37)%1,hh=BOT+f*(top-BOT-4);
