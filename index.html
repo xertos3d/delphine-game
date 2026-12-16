@@ -332,7 +332,7 @@ function makeLevel(n){
 }
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
-const VERSION=37,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=38,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
@@ -1712,27 +1712,33 @@ const sec=$('myth'),cv=$('mcv'),g=cv.getContext('2d');
 const COLS=['#E24B4A','#378ADD','#3FB26B','#F2C230','#8E5BD6','#E87BB0','#F08A24','#2BC4C4'];
 const NOM=['rouge','bleu','vert','jaune','violet','rose','orange','turquoise'];
 let W=360,H=640,S=1,raf=0,last=0,run=false;
-let fog,fogT,news,flasks,slots,parts,beams,score,best=0,round,t,phase,order,idx,timeLeft,timeMax,swapT,streak,shake,flash,msg,msgT,pt,total;
+const NEED=5;let got,fog,fogT,news,flasks,slots,parts,beams,score,best=0,round,t,phase,order,idx,timeLeft,timeMax,swapT,streak,shake,flash,msg,msgT,pt,total;
 try{best=+localStorage.getItem('mythics-best')||0;}catch(e){}
 function size(){const r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);S=cv.width/360;H=cv.height/S;}
 const shipY=()=>H-74;
 function newRound(){
   round++;const pool=[0,1,2,3,4,5,6,7];for(let i=7;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-  order=pool.slice(0,5);idx=0;const per=Math.min(5,3+Math.floor((round-1)/2));
+  order=pool.slice(0,5);idx=0;const per=Math.min(6,4+Math.floor((round-1)/3));
   const nb=round>=2?Math.min(4,1+Math.floor((round-2)/2)):0,nd=round>=3?Math.min(4,round-2):0,nf=round>=4?Math.min(4,Math.floor(round/2)-1):0;
   const list=[];for(const c of order)for(let i=0;i<per;i++)list.push({c,kind:'n',hp:1});
   for(let i=0;i<nb;i++)list.push({c:-1,kind:'bomb',hp:1});
   for(let i=0;i<nd;i++)list.push({c:pool[5+i%3],kind:'decoy',hp:1});
   for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}
   const good=list.filter(f=>f.kind==='n');for(let i=0;i<nf&&i<good.length;i++)good[Math.floor(Math.random()*good.length)].hp=2;
-  const cols=5,rows=Math.ceil(list.length/cols);slots=[];const top=152,bot=shipY()-70,gap=Math.min(86,(bot-top)/Math.max(1,rows-1));
+  const cols=5,rows=Math.ceil((list.length+3)/cols);slots=[];const top=152,bot=shipY()-70,gap=Math.min(86,(bot-top)/Math.max(1,rows-1));
   for(let r=0;r<rows;r++)for(let k=0;k<cols;k++)slots.push({x:44+k*68,y:top+r*gap});
   flasks=list.map((f,i)=>({c:f.c,kind:f.kind,hp:f.hp,slot:i,x:slots[i].x,y:slots[i].y,alive:true,wob:0}));
-  total=per*5;timeMax=timeLeft=Math.round(14+total*2.1);swapT=1.2;phase='memo';pt=0;streak=0;fog=0;fogT=5;
+  got=0;total=NEED*5;timeMax=timeLeft=Math.round(14+total*2.4);swapT=1.2;phase='memo';pt=0;streak=0;fog=0;fogT=5;
   news=({2:'Nouveau : bombes noires, ne les touchez pas !',3:'Nouveau : fioles leurres, d’une autre couleur',4:'Nouveau : fioles givrées, 2 touches',5:'Nouveau : brouillard, les couleurs disparaissent'})[round]||'';}
 function reset(){parts=[];beams=[];score=0;round=0;t=0;shake=0;flash=0;msg='';msgT=0;size();newRound();}
 function boom(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=40+Math.random()*130;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,c,l:.7+Math.random()*.5,r:1.5+Math.random()*2.5});}}
 function say(m){msg=m;msgT=1.4;}
+function spawn(kind){
+  const used=new Set(flasks.filter(f=>f.alive).map(f=>f.slot)),free=[];slots.forEach((s,i)=>{if(!used.has(i))free.push(i);});if(!free.length)return;
+  const sl=free[Math.floor(Math.random()*free.length)];let c=-1;
+  if(kind!=='bomb'){const n=k=>flasks.filter(f=>f.alive&&f.kind==='n'&&f.c===order[k]).length;
+    c=n(idx)<3?order[idx]:(idx<4&&n(idx+1)<2?order[idx+1]:order[Math.floor(Math.random()*5)]);}
+  flasks.push({c,kind:kind||'n',hp:1,slot:sl,x:slots[sl].x,y:slots[sl].y,alive:true,wob:.35});}
 function swaps(){const n=round>=5?3:round>=3?2:1;
   for(let q=0;q<n;q++){const a=Math.floor(Math.random()*slots.length);let b=Math.floor(Math.random()*slots.length);if(b===a)b=(a+1)%slots.length;
     const fa=flasks.find(f=>f.alive&&f.slot===a),fb=flasks.find(f=>f.alive&&f.slot===b);if(!fa&&!fb)continue;if(fa)fa.slot=b;if(fb)fb.slot=a;}}
@@ -1755,10 +1761,10 @@ function tap(x,y){
   beams.push({x,y,l:.14});
   let best_=null,bd=1e9;for(const f of flasks){if(!f.alive)continue;const d=Math.hypot(f.x-x,f.y+8-y);if(d<bd){bd=d;best_=f;}}
   if(!best_||bd>36)return;const f=best_;
-  if(f.kind==='bomb'){f.alive=false;boom(f.x,f.y+12,'#9aa4b5',30);boom(f.x,f.y+12,'#F08A24',14);timeLeft=Math.max(0,timeLeft-5);streak=0;shake=.5;flash=.4;say('Bombe ! −5 secondes');if(timeLeft<=0)end();return;}
+  if(f.kind==='bomb'){f.alive=false;boom(f.x,f.y+12,'#9aa4b5',30);boom(f.x,f.y+12,'#F08A24',14);timeLeft=Math.max(0,timeLeft-8);streak=0;shake=.5;flash=.4;say('Bombe ! −8 secondes');spawn('bomb');if(timeLeft<=0)end();return;}
   if(f.c===order[idx]){if(f.hp>1){f.hp--;f.wob=.25;boom(f.x,f.y+8,'#dff4ff',10);return;}f.alive=false;boom(f.x,f.y+12,COLS[f.c],22);streak++;score+=10+Math.min(streak,10);
-    if(!flasks.some(q=>q.alive&&q.c===order[idx])){idx++;if(idx>=5){const b=Math.round(timeLeft*5);score+=b;phase='clear';pt=0;say('Manche réussie ! +'+b);}else say('Couleur suivante !');}}
-  else{timeLeft=Math.max(0,timeLeft-3);streak=0;shake=.35;flash=.3;f.wob=.4;say('−3 secondes');if(timeLeft<=0)end();}}
+    spawn();got++;if(got>=NEED){got=0;idx++;if(idx>=5){const b=Math.round(timeLeft*5);score+=b;phase='clear';pt=0;say('Manche réussie ! +'+b);}else say('Couleur suivante !');}}
+  else{timeLeft=Math.max(0,timeLeft-6);streak=0;shake=.4;flash=.35;f.wob=.4;say('−6 secondes');if(timeLeft<=0)end();}}
 function flask(x,y,c,a,sc,kind,hp){g.save();g.translate(x,y);if(sc)g.scale(sc,sc);if(a)g.rotate(a);
   g.fillStyle='rgba(185,214,238,.35)';g.strokeStyle='#cfe6f7';g.lineWidth=.8;g.fillRect(-5,-18,10,14);g.strokeRect(-5,-18,10,14);
   g.fillStyle='#cfe6f7';g.fillRect(-8,-21,16,4);
