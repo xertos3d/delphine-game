@@ -326,7 +326,7 @@ function makeLevel(n){
 }
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
-const VERSION=27,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=28,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
@@ -509,7 +509,13 @@ function draw(now){
     const a=box(i),JH=a.h,base=V(a.cx,a.y+JH),sk=sway[i].s;
     v.ring.visible=j.only!==null;if(j.only!==null)v.ring.material=LIQ[j.only];
     if(shake.i===i&&now<shake.t)base.x+=Math.sin(now/25)*4;
-    v.root.matrixAutoUpdate=false;v.root.matrix.set(1,-sk,0,base.x+sk*JH, 0,1,0,base.y, 0,0,1,0, 0,0,0,1);v.root.matrixWorldNeedsUpdate=true;
+    let fall=0,rot=0;
+    if(j.done&&!filling(i)){if(!v.doneT)v.doneT=now;const tt=(now-v.doneT)/1000-2;
+      if(tt>0){fall=tt*tt*1100;rot=(i%2?1:-1)*Math.min(1.6,tt*1.3);if(tt<.25)base.x+=Math.sin(tt*90)*3*(1-tt*4);}}
+    else v.doneT=0;
+    base.y-=fall;if(fall>H+400)v.root.visible=false;
+    const cr=Math.cos(rot),sr=Math.sin(rot);
+    v.root.matrixAutoUpdate=false;v.root.matrix.set(cr,-(sk+sr),0,base.x+sk*JH, sr,cr,0,base.y, 0,0,1,0, 0,0,0,1);v.root.matrixWorldNeedsUpdate=true;
     const locked=j.lock>state.done;
     v.wall.material=v.bottom.material=locked?LOCKED:GLASS;
     v.label.visible=locked;if(locked){const tx=lockTex(j.lock-state.done);if(v.label.material.map!==tx){v.label.material.map=tx;v.label.material.needsUpdate=true;}}
@@ -549,8 +555,8 @@ function draw(now){
     const nf=near(1),nb=near(-1),cA=LINC[d.c],col=new Float32Array((SEG+1)*13*3);
     for(let r=0;r<=SEG;r++){const s=r/SEG;let c=cA;
       const mixTo=(o,w)=>{const x=LINC[o.c];c=[c[0]+(x[0]-c[0])*w,c[1]+(x[1]-c[1])*w,c[2]+(x[2]-c[2])*w];};
-      if(nf&&s>.55){const w=.5*Math.pow((s-.55)/.45,1.6);mixTo(nf,w);}
-      if(nb&&s<.45){const w=.5*Math.pow((.45-s)/.45,1.6);mixTo(nb,w);}
+      if(nf&&s>.9){const w=.5*(s-.9)/.1;mixTo(nf,w);}
+      if(nb&&s<.1){const w=.5*(.1-s)/.1;mixTo(nb,w);}
       for(let k=0;k<13;k++){const q=(r*13+k)*3;col[q]=c[0];col[q+1]=c[1];col[q+2]=c[2];}}
     geo.setAttribute('color',new T.BufferAttribute(col,3));
     const m=mesh(geo,STREAMMAT);streams.push(m);
