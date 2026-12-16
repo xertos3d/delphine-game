@@ -326,7 +326,7 @@ function makeLevel(n){
 }
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
-const VERSION=28,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=29,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
@@ -373,8 +373,11 @@ function accepts(i,c){const j=state.jars[i];
 function reserve(d,i){const j=state.jars[i];
   d.D=Math.max(1,floor(i)-j.b.length*UH-box(i).ty);d.to=i;put(j,d.c);
   if(full(j)){j.done=true;j.h=0;state.done++;}}
+let tapN=0,tapI=-1,tapT=0;
 function tap(i){
   if(broken)return;
+  const tn=performance.now();if(i===tapI&&tn-tapT<1500)tapN++;else tapN=1;tapI=i;tapT=tn;
+  if(tapN>=10&&views[i]&&!views[i].gagT){views[i].gagT=tn;tapN=0;}
   const j=state.jars[i];
   if(state.done===colors)return;
   let n=0;while(n<j.b.length&&j.b[j.b.length-1-n]===j.b[j.b.length-1])n++;
@@ -513,7 +516,8 @@ function draw(now){
     if(j.done&&!filling(i)){if(!v.doneT)v.doneT=now;const tt=(now-v.doneT)/1000-2;
       if(tt>0){fall=tt*tt*1100;rot=(i%2?1:-1)*Math.min(1.6,tt*1.3);if(tt<.25)base.x+=Math.sin(tt*90)*3*(1-tt*4);}}
     else v.doneT=0;
-    base.y-=fall;if(fall>H+400)v.root.visible=false;
+    if(v.gagT){const tt=(now-v.gagT)/1000;if(tt>3.2)v.gagT=0;else if(tt>.3){const u=tt-.3;fall=Math.max(fall,u*u*1100);rot=(i%2?1:-1)*Math.min(1.6,u*1.3);}else base.x+=Math.sin(tt*90)*3;}
+    base.y-=fall;if(fall>H+400||(v.gagT&&now-v.gagT>1800&&now-v.gagT<2800))v.root.visible=false;
     const cr=Math.cos(rot),sr=Math.sin(rot);
     v.root.matrixAutoUpdate=false;v.root.matrix.set(cr,-(sk+sr),0,base.x+sk*JH, sr,cr,0,base.y, 0,0,1,0, 0,0,0,1);v.root.matrixWorldNeedsUpdate=true;
     const locked=j.lock>state.done;
