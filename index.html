@@ -113,11 +113,11 @@ h2{font-size:28px}
 </style>
 </head>
 <body>
-<div id="menu" hidden><div><strong>Réglages</strong><button id="maj">Mettre à jour</button><p id="info" role="status"></p><p style="font-size:13px;text-align:left">« ? » : diamant caché.<br>Ruban : seule cette couleur entre.<br>🎨 Mode pro : deux couleurs qui se touchent se mélangent en une nouvelle (rouge + bleu = violet).<br>Il faut 4 diamants identiques pour fermer un sac.<br>Ne secouez pas trop fort : les sacs vont se déchirer !</p><button id="close">Fermer</button></div></div>
+<div id="menu" hidden><div><strong>Réglages</strong><button id="maj">Mettre à jour</button><p id="info" role="status"></p><p style="font-size:13px;text-align:left">« ? » : couleur cachée.<br>Anneau : seule cette couleur entre.<br>Il faut 4 doses identiques pour valider un tube.<br>Ne secouez pas trop fort : les tubes sont en verre !</p><button id="close">Fermer</button></div></div>
 <section id="home">
 <button id="hgear" class="gearbtn" aria-label="Réglages">⚙️</button>
 <h2>Delphine Game</h2>
-<button class="card" id="go-tubes"><span>💎</span><b>Les diamants</b><small>Triez les diamants dans les sacs</small></button>
+<button class="card" id="go-tubes"><span>🧪</span><b>Les tubes</b><small>Triez les liquides colorés</small></button>
 <button class="card" id="go-bille"><span>⚪</span><b>La bille</b><small>Course à deux, en penchant le téléphone</small></button>
 <button class="card" id="go-voile"><span>⛵</span><b>La course de l'incroyable</b><small>Régate à la voile, seul ou en ligne</small></button>
 <button class="card" id="go-regl"><span>🎛️</span><b>L'atelier des réglages</b><small>Apprenez à régler un voilier, avec une caméra par réglage</small></button>
@@ -191,29 +191,28 @@ h2{font-size:28px}
 </section>
 <main id="tubes" hidden>
 <style>
-header h1{font-size:17px;white-space:nowrap}header span{white-space:nowrap}header{gap:4px;display:flex;justify-content:space-between;align-items:center;font-weight:700}
+header{display:flex;justify-content:space-between;align-items:center;font-weight:700}
 h1{font-size:20px}
 #cv{display:block;width:100%;margin-top:10px;touch-action:manipulation}
-#recette{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px;font-weight:700;font-size:13px}#recette span.r{display:flex;align-items:center;gap:4px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:3px 9px}#recette i{width:15px;height:15px;border-radius:5px;display:inline-block}
 #msg{min-height:44px;font-size:14px;display:grid;place-items:center}
 nav{display:flex;gap:10px;justify-content:center;margin-top:6px;flex-wrap:wrap}
 nav button{font:600 15px system-ui,sans-serif;padding:11px 16px;border-radius:24px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 nav button:disabled{opacity:.4}
 #next{background:#2fa36b;color:#fff;border-color:#2fa36b}
 </style>
-<header><span><button id="tback" class="back" aria-label="Retour au menu">‹</button> <span id="lvl"></span></span><h1>Delphine Game</h1><span><span id="prog"></span> <button id="mode" aria-label="Mode mélange">🎨 Mélange</button> <button id="gear" aria-label="Réglages">⚙️</button></span></header>
+<header><span><button id="tback" class="back" aria-label="Retour au menu">‹</button> <span id="lvl"></span></span><h1>Delphine Game</h1><span><span id="prog"></span> <button id="gear" aria-label="Réglages">⚙️</button></span></header>
 <style>
-#mode{font:700 12px system-ui,sans-serif;padding:5px 8px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}#mode.on{background:#8b4fd1;border-color:#8b4fd1;color:#fff}
+#recette{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px;font-weight:700;font-size:13px}#recette span.r{display:flex;align-items:center;gap:4px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:3px 9px}#recette i{width:16px;height:16px;border-radius:50%;display:inline-block}
 #gear{font-size:20px;background:none;border:0;padding:4px;color:var(--ink)}
 #menu{position:fixed;inset:0;z-index:20;background:#000a;display:grid;place-items:center}
 #menu[hidden]{display:none}
 #menu div{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:22px;width:280px;display:grid;gap:12px}
 #menu button{font:600 15px system-ui,sans-serif;padding:11px;border-radius:22px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 </style>
-<div id="recette" hidden></div><canvas id="cv" aria-label="Tapis roulant et sacs"></canvas>
+<div id="recette" hidden></div><canvas id="cv" aria-label="Circuit et tubes"></canvas>
 <p id="msg" role="status"></p>
 <nav>
-<button id="undo">↶ Annuler</button><button id="redo">⟲ Recommencer</button><button id="extra">＋ Sac</button><button id="next" hidden>Niveau suivant →</button>
+<button id="undo">↶ Annuler</button><button id="redo">⟲ Recommencer</button><button id="extra">＋ Tube</button><button id="next" hidden>Niveau suivant →</button>
 </nav>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -221,7 +220,7 @@ nav button:disabled{opacity:.4}
 //LOGIC
 const CAP=4;let BELT=7; // CAP : doses d'une couleur
 const clone=s=>({jars:s.jars.map(j=>({...j,b:j.b.slice()})),belt:s.belt.slice(),done:s.done});
-// mode mélange : deux couleurs qui se touchent donnent deux diamants de la couleur obtenue
+// mélanges : deux couleurs qui se touchent donnent deux doses de la couleur obtenue
 let MIXES=[],PAR=new Set();
 const mixOf=(a,b)=>{for(const [x,y,m] of MIXES)if((a===x&&b===y)||(a===y&&b===x))return m;return -1;};
 const fits=(j,c)=>((j.only===null||j.only===c)&&(!j.b.length||(j.b.length<j.cap&&j.b[j.b.length-1]===c)))||
@@ -276,10 +275,33 @@ function solve(start,limit=6000){
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 // chaque grille est choisie à l'avance ; chaque couleur remplit deux tubes
 // [dès le niveau, tubes à compléter, tubes vides, verrous, tubes à couleur imposée, paires de tubes 5/3, circuit, couleurs cachées]
-const PLAN=[[1,8,2,[2,4],0,0,7,0],[3,8,2,[2,4],0,0,7,1],[6,8,2,[2,4],2,0,7,1],[10,8,2,[2,4],2,1,7,1],[16,8,2,[2,4],2,1,6,1],[28,9,2,[4],2,1,6,1],[45,10,2,[],2,1,5,1]];
-const SEEDS=[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0];
-const plan=k=>PLAN.filter(p=>k>=p[0]).pop();
+const PLAN=[[1,16,2,[2,4],0,0,7,0],[3,16,2,[2,4],0,0,7,1],[6,16,2,[2,4],2,0,7,1],[10,16,2,[2,5],2,1,7,1],[16,16,2,[3,6],2,1,6,1],[28,18,2,[3],2,1,6,1],[45,18,2,[4],2,1,5,1]];
+const SEEDS=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0];
+const MIXFROM=1;
+// niveaux avec mélanges : [dès le niveau, couleurs simples, paires à mélanger, tubes vides, verrous, circuit, couleurs cachées]
+const PLAN_MIX=[[1,7,1,3,[],7,0],[3,8,1,2,[2,4],7,0],[6,8,1,2,[2,4],7,1],[10,8,1,2,[3,6],6,1],[16,6,2,2,[3],6,1],[26,6,2,2,[4],5,1],[40,3,3,3,[3],5,1]];
+const PAIRS=[[0,1,4],[3,2,9],[10,11,7]]; // rouge+bleu=violet, jaune+vert=vert citron, orange+noir=marron
+const PLAINC=[6,8,5,7,10,11,3,2,9,4,0,1];
+const planMix=k=>PLAN_MIX.filter(p=>k>=p[0]).pop();
+const plan=k=>k>=MIXFROM?[0,(planMix(k)[1]+planMix(k)[2])*2,0,0,0,0,planMix(k)[5],0]:PLAN.filter(p=>k>=p[0]).pop();
+function boardMix(k,seed){
+  const [,plain,pairs,empties,locks,belt,hidden]=planMix(k),r=rng(k*1000+seed+7),balls=[];
+  const mix=a=>{for(let q=a.length-1;q>0;q--){const m=Math.floor(r()*(q+1));[a[q],a[m]]=[a[m],a[q]];}return a;};
+  const used=new Set(),prs=PAIRS.slice(0,pairs);
+  for(const [a,b,m] of prs){used.add(a);used.add(b);used.add(m);}
+  for(const c of PLAINC.filter(c=>!used.has(c)).slice(0,plain))for(let q=0;q<2*CAP;q++)balls.push(c);
+  for(const [a,b] of prs)for(let q=0;q<CAP;q++){balls.push(a);balls.push(b);}
+  mix(balls);
+  MIXES=prs;PAR=new Set(prs.flatMap(p=>[p[0],p[1]]));
+  const tube=(b,lock)=>({b,cap:CAP,lock,done:false,only:null,h:hidden?Math.max(0,b.length-1):0});
+  const jars=[];for(let x=0;x<balls.length;x+=CAP)jars.push(tube(balls.slice(x,x+CAP),0));
+  if(jars.some(full))return null;
+  for(let e=0;e<empties;e++)jars.push(tube([],0));
+  for(const l of locks)jars.push(tube([],l));
+  return {jars,belt:[],done:0};
+}
 function board(k,seed){
+  MIXES=[];PAR=new Set();if(k>=MIXFROM)return boardMix(k,seed);
   const [,colors,empties,locks,reserved,pairs,belt,hidden]=plan(k),r=rng(k*1000+seed),balls=[],hues=Math.ceil(colors/2);
   const mix=a=>{for(let q=a.length-1;q>0;q--){const m=Math.floor(r()*(q+1));[a[q],a[m]]=[a[m],a[q]];}return a;};
   for(let c=0;c<colors;c++)for(let q=0;q<CAP;q++)balls.push(c%hues);
@@ -296,72 +318,38 @@ function board(k,seed){
   for(const l of locks)jars.push(tube([],CAP,l));
   return {jars,belt:[],done:0};
 }
-// mode mélange : [dès le niveau, couleurs simples, paires à mélanger, tubes vides, verrous, circuit, couleurs cachées]
-const PLAN_PRO=[[1,0,1,2,[],7,0],[3,1,1,2,[],7,0],[5,1,2,2,[],7,0],[8,2,2,2,[2],6,1],[12,2,3,2,[],6,1],[18,2,3,2,[],5,1]];
-const PRO_PAIRS=[[0,1,4],[3,2,9],[10,11,7]]; // rouge+bleu=violet, jaune+vert=citron vert, orange+noir=marron
-const PLAIN=[6,8,5,7,10,11,3,2,9,4,0,1]; // couleurs simples (hors paires choisies)
-const proPlan=k=>PLAN_PRO.filter(p=>k>=p[0]).pop();
-let PRO_SEEDS=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
-function boardPro(k,seed){
-  const [,plain,pairs,empties,locks,belt,hidden]=proPlan(k),r=rng(k*1000+seed+7),balls=[];
-  const mix=a=>{for(let q=a.length-1;q>0;q--){const m=Math.floor(r()*(q+1));[a[q],a[m]]=[a[m],a[q]];}return a;};
-  const used=new Set(),prs=PRO_PAIRS.slice(0,pairs);
-  for(const [a,b,m] of prs){used.add(a);used.add(b);used.add(m);}
-  const simple=PLAIN.filter(c=>!used.has(c)).slice(0,plain);
-  for(const c of simple)for(let q=0;q<2*CAP;q++)balls.push(c);
-  for(const [a,b] of prs)for(let q=0;q<CAP;q++){balls.push(a);balls.push(b);}
-  mix(balls);
-  const tube=(b,lock)=>({b,cap:CAP,lock,done:false,only:null,h:hidden?Math.max(0,b.length-1):0});
-  const jars=[];for(let x=0;x<balls.length;x+=CAP)jars.push(tube(balls.slice(x,x+CAP),0));
-  MIXES=prs;PAR=new Set(prs.flatMap(p=>[p[0],p[1]]));
-  if(jars.some(full))return null;
-  for(let e=0;e<empties;e++)jars.push(tube([],0));
-  for(const l of locks)jars.push(tube([],l));
-  return {jars,belt:[],done:0,colors:(plain+pairs)*2};
-}
-function makeLevelPro(n){
-  const k=n<=PRO_SEEDS.length?n:7+(n-7)%(PRO_SEEDS.length-6);
-  BELT=proPlan(k)[5];
-  const s=boardPro(k,PRO_SEEDS[k-1]||0);
-  return {s,colors:s.colors};
-}
 function makeLevel(n){
-  MIXES=[];PAR=new Set();
   const k=n<=SEEDS.length?n:81+(n-81)%20;
   BELT=plan(k)[6];
-  return {s:board(k,SEEDS[k-1]),colors:plan(k)[1]};
+  const s=board(k,SEEDS[k-1]);
+  return {s,colors:plan(k)[1]};
 }
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
-let pro=false;try{pro=localStorage.getItem('billes-mode')==='pro'}catch(e){}
-const VERSION=24,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=25,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
 const tall=cap=>BOT+cap*UH;
-let level=1,levelP=1,state,colors,history=[],used=false,disp=[],drops=[],base=0,shake={i:-1,t:0};
-try{level=Math.max(1,parseInt(localStorage.getItem('billes-niveau'))||1);levelP=Math.max(1,parseInt(localStorage.getItem('billes-niveau-pro'))||1)}catch(e){}
-const path=[],runs=[];let ROW=[],ROWS=3,LEN=0,H=584,HIDS=0;
-const LANE_L=22,LANE_R=372,HZ=5,TUN=30,PERROW=5,XV=[64,110,156,202],XVR=[326,280,234,188];
+let level=1,state,colors,history=[],used=false,disp=[],drops=[],base=0,shake={i:-1,t:0};
+try{level=Math.max(1,parseInt(localStorage.getItem('billes-niveau'))||1)}catch(e){}
+const AMP=0,STEP=53,CX=k=>72+k*STEP,path=[],ports=[];let ROW=[],ROWS=3,LEN=0,H=584;
 function add(x,y){const p=path[path.length-1];if(p)LEN+=Math.hypot(x-p.x,y-p.y);path.push({x,y,s:LEN});}
-function run(y,a,b,r){const d=b>a?1:-1,s0=LEN;for(let x=a;d*(b-x)>0;x+=d)add(x,y);add(b,y);runs[r]={s0,x0:a,x1:b,y,sEnd:LEN};}
-// ROWS rangées de sacs ; ROWS+1 tapis (le dernier file dans un tunnel, sans remonter)
+const wave=(y,x)=>y+AMP*Math.cos(2*Math.PI*(x-80)/STEP);
+function run(y,a,b,row){const d=b>a?1:-1;for(let x=a;d*(b-x)>0;x+=d){add(x,wave(y,x));const k=(x-72)/STEP;if(row>=0&&Number.isInteger(k)&&k>=0&&k<6)ports[row][k]={s:LEN,y:wave(y,x)};}add(b,wave(y,b));}
 function layout(rows){
-  ROWS=rows;ROW=Array.from({length:rows+1},(_,r)=>30+r*180);H=ROW[rows]+40;
-  path.length=0;runs.length=0;LEN=0;let x=LANE_L;
-  ROW.forEach((y,r)=>{const end=r%2?LANE_L:LANE_R;run(y,x,end,r);x=end;});
-  HIDS=LEN-TUN;LEN+=TUN;path.push({x:LANE_L,y:ROW[0],s:LEN});
+  ROWS=rows;ROW=Array.from({length:rows},(_,r)=>30+r*180);const bottom=ROW[rows-1]+176;H=bottom+18;
+  path.length=0;ports.length=0;LEN=0;let x=12;
+  ROW.forEach((y,r)=>{ports.push([]);const end=r%2?38:370;run(y,x,end,r);x=end;});
+  run(bottom,x,12,-1);add(12,ROW[0]);
 }
 layout(3);
 function at(s){s=((s%LEN)+LEN)%LEN;let lo=0,hi=path.length-1;
   while(hi-lo>1){const m=lo+hi>>1;if(path[m].s<=s)lo=m;else hi=m;}
   const a=path[lo],b=path[hi],d=b.s-a.s||1,t=(s-a.s)/d;
   return[a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,-(b.y-a.y)/d,(b.x-a.x)/d];}
-function box(i){const row=Math.floor(i/PERROW),k=i%PERROW,right=row%2===0,tl=tall(state.jars[i].cap);
-  if(k<HZ-1){const cx=right?XV[k]:XVR[k],r=runs[row];
-    return{x:cx-JW/2,y:ROW[row]+26,w:JW,h:tl,cx,cy:ROW[row]+26+tl/2,ty:ROW[row],port:r.s0+Math.abs(cx-r.x0),hz:0,sgn:0};}
-  const sgn=right?1:-1,lane=right?LANE_R:LANE_L,open=lane-sgn*17,xf=open-sgn*tl,cy=ROW[row]+82,r=runs[row];
-  return{x:Math.min(xf,open),y:cy-JW/2,w:tl,h:JW,cx:(xf+open)/2,cy,xf,ty:lane,port:r.sEnd+82,hz:1,sgn};}
+function box(i){const per=Math.ceil(state.jars.length/ROWS),row=Math.floor(i/per),k=i%per,col=row%2?5-k:k,p=ports[row][col];
+  return{x:CX(col)-JW/2,y:ROW[row]+26,h:tall(state.jars[i].cap),cx:CX(col),ty:p.y,port:p.s};}
 const SPEED=340;
 let DOSE=LEN/BELT*.97,GAP=DOSE/N;
 const speed=()=>(SPEED-33*Math.max(0,doses.length-1))*LEN/2430;
@@ -374,16 +362,16 @@ function blocked(d){const head=d.p-d.U;if(head<0||(d.to!==null&&head>=d.R))retur
   return doses.some(e=>{if(e===d)return false;const s=span(e);if(!s)return false;
     const x=((at_-s[0])%LEN+LEN)%LEN;return x<s[1]-.5||(x<=s[1]+.5&&doses.indexOf(e)<doses.indexOf(d));});}
 let doses=[],lane=0;
-const floor=i=>{const a=box(i);return a.hz?a.xf+a.sgn*4:a.y+a.h-4;};
-const reach=i=>Math.abs(floor(i)-box(i).ty);
+const floor=i=>box(i).y+box(i).h-4;
 const pouring=i=>doses.some(d=>d.from===i&&d.out<N);
 const filling=i=>doses.some(d=>d.to===i);
 const busy=()=>doses.some(d=>d.to!==null||d.out<N);
-function sync(){disp=state.jars.map(j=>j.b.flatMap(c=>Array(N).fill(c)));doses=[];}
+const mixAnim={};
+function sync(){for(const k in mixAnim)delete mixAnim[k];disp=state.jars.map(j=>j.b.flatMap(c=>Array(N).fill(c)));doses=[];}
 function accepts(i,c){const j=state.jars[i];
   return !j.done&&j.lock<=state.done&&!pouring(i)&&fits(j,c);}
 function reserve(d,i){const j=state.jars[i];
-  d.D=Math.max(1,reach(i)-j.b.length*UH);d.to=i;put(j,d.c);
+  d.D=Math.max(1,floor(i)-j.b.length*UH-box(i).ty);d.to=i;put(j,d.c);
   if(full(j)){j.done=true;j.h=0;state.done++;}}
 function tap(i){
   if(broken)return;
@@ -394,7 +382,7 @@ function tap(i){
   if(j.done||j.lock>state.done||!n||pouring(i)||filling(i)||free<1){shake={i,t:performance.now()+300};status();return;}
   history.push({state:clone(state),doses:doses.map(d=>({...d})),disp:disp.map(q=>q.slice()),used});
   for(let k=0;k<Math.min(n,free);k++){
-    const U=Math.max(1,reach(i)-(j.b.length-.5)*UH);
+    const U=Math.max(1,floor(i)-(j.b.length-.5)*UH-box(i).ty);
     doses.push({c:j.b.pop(),from:i,to:null,p:-k*DOSE,U,R:0,D:0,out:0,in:0,o:0});
   }
   reveal(j);
@@ -419,7 +407,8 @@ function step(dt){
     }
     if(d.to!==null)while(d.in<d.out&&d.p-d.in*GAP>=d.U+d.R+d.D){
       if(d.in===0&&MIXES.length){const a=disp[d.to],tc=a[a.length-1];d.mc=-1;
-        if(tc!==undefined&&tc!==d.c){const m=mixOf(tc,d.c);if(m>=0){d.mc=m;$('msg').textContent='🎨 '+NOMS[tc]+' + '+NOMS[d.c]+' = '+NOMS[m]+' !';for(let q=a.length-1;q>=Math.max(0,a.length-N);q--)a[q]=m;}}}
+        if(tc!==undefined&&tc!==d.c){const m=mixOf(tc,d.c);if(m>=0){d.mc=m;mixAnim[d.to]={t0:performance.now(),start:Math.max(0,a.length-N),mid:a.length,tc,c:d.c,m};
+          for(let q=a.length-1;q>=Math.max(0,a.length-N);q--)a[q]=m;$('msg').textContent='🎨 '+NOMS[tc]+' + '+NOMS[d.c]+' = '+NOMS[m]+' !';}}}
       disp[d.to].push(d.mc>=0?d.mc:d.c);d.in++;}
   }
   const left=doses.filter(d=>d.in<N);
@@ -441,104 +430,65 @@ scene.environment=new T.PMREMGenerator(renderer).fromScene(studio,.03).texture;
 scene.add(new T.HemisphereLight(0xdff1ff,0x1a2638,.7));
 const sun=new T.DirectionalLight(0xffffff,.85);sun.position.set(-200,300,400);scene.add(sun);
 const lin=c=>new T.Color(c).convertSRGBToLinear();
-const LIQ=COL.map(c=>new T.MeshStandardMaterial({color:lin(c),roughness:.12,metalness:.05,envMapIntensity:.4,emissive:lin(c).multiplyScalar(.1)}));
+const LIQ=COL.map(c=>new T.MeshStandardMaterial({color:lin(c),roughness:.04,metalness:0,envMapIntensity:1.1,emissive:lin(c).multiplyScalar(.16),transparent:true,opacity:.93}));
+const COLRGB=COL.map(c=>{const k=new T.Color(c);return[k.r*255,k.g*255,k.b*255];});
 const SURF=COL.map(c=>new T.MeshStandardMaterial({color:lin(c).lerp(new T.Color(1,1,1),.25),roughness:.05,emissive:lin(c).multiplyScalar(.15),side:T.DoubleSide}));
 function glass(tint,base){return new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,
   uniforms:{tint:{value:new T.Color(tint)},base:{value:base}},
   vertexShader:'varying vec3 n,v,o;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=-p.xyz;o=normal;gl_Position=projectionMatrix*p;}',
   fragmentShader:'uniform vec3 tint;uniform float base;varying vec3 n,v,o;void main(){vec3 N=normalize(n);if(!gl_FrontFacing)N=-N;float f=pow(1.-abs(dot(N,normalize(v))),2.2);float s=smoothstep(.93,.99,dot(N,normalize(vec3(-.55,.2,.8))))*.75+smoothstep(.96,1.,dot(N,normalize(vec3(.6,.15,.75))))*.35;gl_FragColor=vec4(mix(tint,vec3(1.),min(1.,f+s)),clamp(base+f*.6+s,0.,.92));}'});}
 const GLASS=glass(0x9fd0ff,.07),PIPE=glass(0x7fb8e8,.12),PIPE_RING=glass(0x7fb8e8,.12),LOCKED=glass(0x55677d,.55);
-const BAG=glass(0xf2fbff,.1);
-const RIB=new T.MeshStandardMaterial({color:lin('#f2c14e'),roughness:.35,metalness:.6});
-const GEMGEO=new T.LatheGeometry([[0,-.95],[.3,-.55],[.8,0],[1,.18],[.92,.34],[.5,.5],[0,.5]].map(p=>new T.Vector2(p[0],p[1])),8);
-const GEM=COL.map(c=>new T.MeshStandardMaterial({color:lin(c),roughness:.07,metalness:.3,envMapIntensity:1.7,flatShading:true,side:T.DoubleSide,emissive:lin(c).multiplyScalar(.28)}));
-const GEMH=new T.MeshStandardMaterial({color:lin('#5d6b82'),roughness:.4,metalness:.1,flatShading:true,side:T.DoubleSide,emissive:lin('#5d6b82').multiplyScalar(.15)});
-const KF=60,KG=60,GPER=N/KG,MAXG=9000,dummy=new T.Object3D();
-const GEMMAT=new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0,envMapIntensity:.05,side:T.FrontSide,emissive:new T.Color(.3,.3,.3)});
-GEMMAT.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = emissive*vColor;');};
-const CUBE=(()=>{const g=new T.BoxGeometry(1,1,1,5,5,5),p=g.attributes.position,r=.2,v=new T.Vector3(),q=new T.Vector3();
-  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);q.set(Math.max(-.5+r,Math.min(.5-r,v.x)),Math.max(-.5+r,Math.min(.5-r,v.y)),Math.max(-.5+r,Math.min(.5-r,v.z)));
-    v.sub(q).normalize().multiplyScalar(r).add(q);p.setXYZ(i,v.x,v.y,v.z);}
-  g.computeVertexNormals();return g;})();
-const GEMS=new T.InstancedMesh(CUBE,GEMMAT,MAXG);GEMS.frustumCulled=false;GEMS.renderOrder=1;scene.add(GEMS);
-for(let k=0;k<MAXG;k++)GEMS.setColorAt(k,new T.Color(1,1,1));GEMS.count=0;
-const tmpC2=new T.Color(),WHITE=new T.Color(1,1,1);
-const GEMCOL=COL.map(c=>lin(c)),GREY=lin('#5d6b82'),tmpC=new T.Color();
-const GLOSS=GEMMAT.clone();GLOSS.roughness=1;GLOSS.metalness=0;GLOSS.envMapIntensity=.05;GLOSS.onBeforeCompile=GEMMAT.onBeforeCompile;
-const GEMS2=new T.InstancedMesh(CUBE,GLOSS,1600);GEMS2.frustumCulled=false;GEMS2.renderOrder=2;scene.add(GEMS2);
-for(let k=0;k<1600;k++)GEMS2.setColorAt(k,new T.Color(1,1,1));GEMS2.count=0;
-let gi=0,gj=0;
-function putGem(x,y,z,rx,ry,rz,sx,sy,c,shiny){const M=shiny?GEMS2:GEMS,i=shiny?gj:gi;if(i>=(shiny?1600:MAXG))return;dummy.position.set(x,y,z);dummy.rotation.set(rx,ry,rz);dummy.scale.set(sx,sy,sx);dummy.updateMatrix();M.setMatrixAt(i,dummy.matrix);M.setColorAt(i,c);if(shiny)gj++;else gi++;}
-const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c);})();
 const HID=new T.MeshStandardMaterial({color:lin('#5d6b82'),roughness:.5,emissive:lin('#5d6b82').multiplyScalar(.12),side:T.DoubleSide});
 const CYL=new T.CylinderGeometry(RL,RL,1,32),HEMI=new T.SphereGeometry(RL,32,12,0,Math.PI*2,Math.PI/2,Math.PI/2),
   DISC=new T.CircleGeometry(RL,32).rotateX(-Math.PI/2),BALL=new T.SphereGeometry(1,14,10);
 function mesh(geo,mat,parent=scene,order=0){const m=new T.Mesh(geo,mat);m.renderOrder=order;parent.add(m);return m;}
 // circuit : angles arrondis en moyennant le tracé
-function smooth(s,z=0){let x=0,y=0;for(let k=-2;k<=2;k++){const p=at(Math.max(0,Math.min(HIDS,s+k*5)));x+=p[0];y+=p[1];}return V(x/5,y/5,z);}
-let pipe=null,beltR=1;
-const beltTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#d8c598';x.fillRect(0,0,128,128);
-  for(let k=0;k<500;k++){x.fillStyle=k%2?'#c9b585':'#e6d6ae';x.fillRect(Math.random()*128,Math.random()*128,1.5+Math.random()*1.5,1.5+Math.random()*1.5);}
-  x.fillStyle='#b39c68';x.fillRect(0,0,8,128);x.fillRect(120,0,8,128);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t;})();
-const BELTMAT=new T.MeshStandardMaterial({map:beltTex,roughness:.9,metalness:0,envMapIntensity:.12,side:T.DoubleSide});
-const RAILMAT=new T.MeshStandardMaterial({color:0x5a3d22,roughness:.5,metalness:.2});
-function buildBelt(){
-  const n=Math.ceil(HIDS/4),P=[],W2=15;beltR=Math.max(1,Math.round(HIDS/36));
-  for(let k=0;k<=n;k++)P.push(smooth(k*HIDS/n,-3));
-  const pos=[],uv=[],idx=[],nrm=k=>{const a=P[k],b=P[Math.min(n,k+1)],c=P[Math.max(0,k-1)];let tx=b.x-c.x,ty=b.y-c.y;const l=Math.hypot(tx,ty)||1;return[tx/l,ty/l];};
-  for(let k=0;k<=n;k++){const a=P[k],[tx,ty]=nrm(k);
-    pos.push(a.x-ty*W2,a.y+tx*W2,-3,a.x+ty*W2,a.y-tx*W2,-3);uv.push(0,k/n*beltR,1,k/n*beltR);}
-  for(let k=0;k<n;k++){const a=2*k;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
-  const grp=new T.Group(),bm=new T.Mesh(g,BELTMAT);bm.renderOrder=3;grp.add(bm);
-  for(const sd of[-1,1]){const pts=P.map((a,k)=>{const [tx,ty]=nrm(k);return new T.Vector3(a.x-ty*(W2+1.5)*sd,a.y+tx*(W2+1.5)*sd,-2);});
-    const r=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts,false),n,3,8,false),RAILMAT);r.renderOrder=3;grp.add(r);}
-  // les deux bouches du tunnel : le tapis y entre et en ressort
-  const TUNM=new T.MeshStandardMaterial({color:0x6b4a2b,roughness:.8}),DARK=new T.MeshBasicMaterial({color:0x1b1209});
-  const ends=[[V(LANE_L+TUN/2,ROW[0],4),1],[V(ROWS%2?LANE_L-TUN/2+TUN:LANE_R-TUN/2,ROW[ROWS],4),0]];
-  for(const [pt] of ends){const b=new T.Mesh(new T.BoxGeometry(TUN,2*(W2+5),13),TUNM);b.position.copy(pt);b.renderOrder=9;grp.add(b);
-    const m=new T.Mesh(new T.PlaneGeometry(TUN-6,2*W2-4),DARK);m.position.set(pt.x,pt.y,pt.z+6.6);m.renderOrder=10;grp.add(m);}
-  return grp;
-}
+function smooth(s,z=0){let x=0,y=0;for(let k=-2;k<=2;k++){const p=at(s+k*5);x+=p[0];y+=p[1];}return V(x/5,y/5,z);}
+let pipe=null;
 function buildScene(){
   renderer.setSize(W,H,false);cv.style.aspectRatio=W+'/'+H;
   // la grille entière tient dans la hauteur de l'écran
   cv.style.width='min(100%, calc((100vh - 215px) * '+(W/H)+'))';cv.style.margin='6px auto 0';
   const dist=H/2/Math.tan(7*Math.PI/180);cam.aspect=W/H;cam.far=dist*2;cam.position.set(0,dist*Math.sin(TILT),dist*Math.cos(TILT));cam.lookAt(0,0,0);cam.updateProjectionMatrix();
-  if(pipe){scene.remove(pipe);pipe.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
-  pipe=buildBelt();scene.add(pipe);
+  if(pipe){scene.remove(pipe);pipe.geometry.dispose();}
+  const pts=[];for(let s=0;s<LEN;s+=5)pts.push(smooth(s));
+  pipe=mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts,true,'centripetal'),pts.length*2,11.5,16,true),PIPE_RING,scene,3);
 }
 const views=[];
-function bagProfile(JH){const pts=[],n=26;
-  for(let k=0;k<=n;k++){const y=JH*k/n;let r;
-    if(y<R)r=Math.sqrt(Math.max(0,R*R-(R-y)*(R-y)))*.97;
-    else{const t=(y-R)/(JH-R);r=R*(1+.05*Math.sin(Math.PI*Math.min(1,t*1.1)))*(1-.2*Math.max(0,t-.75)/.25);}
-    pts.push(new T.Vector2(Math.max(.01,r),y));}
-  return pts;}
 function tubeView(cap){
   const JH=tall(cap),root=new T.Group();scene.add(root);
-  const wall=mesh(new T.LatheGeometry(bagProfile(JH),40),BAG,root,4);
-  const lip=mesh(new T.TorusGeometry(R*.8,1.7,8,32),RAILMAT,root);lip.rotation.x=Math.PI/2;lip.position.y=JH;
-  const ring=mesh(new T.TorusGeometry(R*.84,4,12,40),LIQ[0],root);ring.rotation.x=Math.PI/2;ring.position.y=JH-4;
-  const nozzle=mesh(new T.CylinderGeometry(9,11,17,20,1,true),PIPE,root,5);nozzle.position.y=JH+10.5;
-  const cork=mesh(new T.CylinderGeometry(R*.55,R*.8,10,24),RIB,root);cork.position.y=JH-1;
-  const phys=Array.from({length:cap*KG},()=>({ox:0,oy:0,vx:0,vy:0,rz:0,vr:0,ph:Math.random()*6.28}));
-  const glows=Array.from({length:cap},()=>{const s=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,depthTest:false,blending:T.AdditiveBlending}));s.scale.set(26,26,1);s.renderOrder=3;root.add(s);return s;});
-  const sparks=Array.from({length:3},()=>{const s=new T.Sprite(new T.SpriteMaterial({map:glowTex,transparent:true,depthTest:false,blending:T.AdditiveBlending,color:0xffffff}));s.renderOrder=7;s.visible=false;root.add(s);return{s,t:0,x:0,y:0};});
-  const marks=Array.from({length:cap},(_,u)=>{const m=new T.Sprite(new T.SpriteMaterial({map:textTex('?'),transparent:true,depthTest:false}));m.scale.set(16,26,1);m.position.set(0,18+u*UH,R);m.renderOrder=6;root.add(m);return m;});
+  const wall=mesh(new T.CylinderGeometry(R,R,JH-R,40,1,true),GLASS,root,4);wall.position.y=(JH+R)/2;
+  const bottom=mesh(new T.SphereGeometry(R,40,16,0,Math.PI*2,Math.PI/2,Math.PI/2),GLASS,root,4);bottom.position.y=R;
+  const lip=mesh(new T.TorusGeometry(R+.5,2.2,10,40),new T.MeshStandardMaterial({color:0xcfe8ff,roughness:.1,metalness:.3}),root);lip.rotation.x=Math.PI/2;lip.position.y=JH;
+  const ring=mesh(new T.TorusGeometry(R+1,5,12,40),LIQ[0],root);ring.rotation.x=Math.PI/2;ring.position.y=JH-3;
+  const nozzle=mesh(new T.CylinderGeometry(10.5,10.5,17,20,1,true),PIPE,root,5);nozzle.position.y=JH+10.5;
+  const cork=mesh(new T.CylinderGeometry(R+1,R-3,13,32),new T.MeshStandardMaterial({color:lin('#b9824d'),roughness:.8}),root);cork.position.y=JH+3;
+  const cnt=cap*N,data=new Uint8Array(cnt*4),tex=new T.DataTexture(data,cnt,1,T.RGBAFormat);tex.magFilter=tex.minFilter=T.LinearFilter;tex.needsUpdate=true;
+  const lpts=[];for(let a=0;a<=12;a++){const t=a/12*Math.PI/2;lpts.push(new T.Vector2(RL*Math.sin(t),BOT+2-RL*Math.cos(t)));}
+  const Y1=BOT+cap*UH+3;for(let k=1;k<=24;k++)lpts.push(new T.Vector2(RL,BOT+2+(Y1-BOT-2)*k/24));
+  const liq=mesh(new T.LatheGeometry(lpts,44),new T.ShaderMaterial({transparent:true,uniforms:{tex:{value:tex},level:{value:0},mixw:{value:3},time:{value:0},px:{value:UH/N},cnt:{value:cnt}},
+    vertexShader:'varying float vY;varying vec3 vN,vV;void main(){vY=position.y;vec4 p=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=-p.xyz;gl_Position=projectionMatrix*p;}',
+    fragmentShader:`uniform sampler2D tex;uniform float level,mixw,time,px,cnt;varying float vY;varying vec3 vN,vV;
+vec3 samp(float y){float n=(y-2.)/px;return pow(texture2D(tex,vec2(clamp((n+.5)/cnt,0.,1.),.5)).rgb,vec3(2.2));}
+void main(){if(vY>level)discard;vec3 c=vec3(0.);float w=0.;
+ for(int k=-3;k<=3;k++){float f=float(k)/3.;float wt=1.-abs(f)*.6;c+=samp(vY+f*mixw+sin(vY*.35+time*3.+f*2.)*mixw*.2)*wt;w+=wt;}
+ c/=w;vec3 N=normalize(vN);float fr=pow(1.-abs(dot(N,normalize(vV))),2.);
+ float sp=smoothstep(.9,.99,dot(N,normalize(vec3(-.5,.3,.8))))*.8+smoothstep(.95,1.,dot(N,normalize(vec3(.6,.1,.75))))*.35;
+ float dep=smoothstep(0.,1.,(level-vY)/60.);
+ vec3 col=c*(.8+.45*(1.-fr)-.18*dep)+c*.3*fr+vec3(.5)*sp;
+ gl_FragColor=linearToOutputTexel(vec4(col,.94));}`}),root,1);
+  const surfMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.03,emissive:0x111111,side:T.DoubleSide,transparent:true,opacity:.95});
+  const surf=mesh(DISC,surfMat,root,1);
+  const bubbles=[0,1,2,3,4].map(()=>mesh(BALL,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.45,depthTest:false}),root,2));
+  const splash=[0,1,2,3,4,5].map(()=>mesh(BALL,LIQ[0],root));
+  const marks=[0,1,2,3,4].map(u=>{const m=new T.Sprite(new T.SpriteMaterial({map:textTex('?'),transparent:true,depthTest:false}));m.scale.set(16,26,1);m.position.set(0,2+Math.max(BOT,(u+.5)*UH),R);m.renderOrder=6;root.add(m);return m;});
   const label=new T.Sprite(new T.SpriteMaterial({transparent:true,depthTest:false}));label.scale.set(38,64,1);label.position.set(0,JH/2,R);label.renderOrder=6;root.add(label);
-  return{root,cap,wall,ring,cork,phys,glows,sparks,marks,label,prev:0};
+  return{root,cap,wall,bottom,ring,cork,liq,data,tex,surf,surfMat,bubbles,splash,marks,label};
 }
 const texts={};
 function textTex(s){if(!texts[s]){const c=document.createElement('canvas');c.width=96;c.height=160;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.font='700 110px system-ui';x.fillText(s,48,80);texts[s]=new T.CanvasTexture(c);}return texts[s];}
 function lockTex(n){if(!texts[n]){const c=document.createElement('canvas');c.width=96;c.height=160;const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.font='56px system-ui';x.fillText('🔒',48,52);x.font='700 54px system-ui';x.fillText(n,48,120);texts[n]=new T.CanvasTexture(c);}return texts[n];}
-function posOf(d,u,z){const a=box(d.from);
-  if(u<d.U){const f=u/d.U;if(a.hz)return V(a.ty-a.sgn*(d.U-u),a.cy,z*f);const y=a.ty+d.U-u;return V(a.cx+lean(d.from,y),y,z*f);}
-  if(d.to===null||u<d.U+d.R)return smooth(a.port+u-d.U,z);
-  const b=box(d.to),f=Math.min(1,(u-d.U-d.R)/d.D);
-  if(b.hz)return V(b.ty-b.sgn*d.D*f,b.cy,z*(1-f));const y=b.ty+d.D*f;return V(b.cx+lean(d.to,y),y,z*(1-f));}
-let lastClink=0;
-function clink(){try{if(!actx2||performance.now()-lastClink<70)return;lastClink=performance.now();const o=actx2.createOscillator(),g=actx2.createGain();o.type='triangle';o.frequency.value=2200+Math.random()*900;g.gain.value=.03;g.gain.setTargetAtTime(.0001,actx2.currentTime+.01,.03);o.connect(g);g.connect(actx2.destination);o.start();o.stop(actx2.currentTime+.15);}catch(e){}}
+let streams=[];const jets=[];for(let k=0;k<80;k++){const m=new T.Mesh(BALL,LIQ[0]);m.renderOrder=5;m.visible=false;scene.add(m);jets.push(m);}
 let push=0,lastDraw=0;
 const sway=[],LEAN=.17;
 addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;
@@ -547,66 +497,74 @@ function swing(dt){
   while(sway.length<state.jars.length)sway.push({s:0,v:0});
   sway.forEach((w,i)=>{w.v+=((push-w.s)*(55+i%5*6)-w.v*4)*dt;w.s=Math.max(-LEAN*1.3,Math.min(LEAN*1.3,w.s+w.v*dt));});
 }
-const lean=(i,y)=>box(i).hz?0:(sway[i]?sway[i].s:0)*Math.max(0,y-box(i).y);
+const lean=(i,y)=>(sway[i]?sway[i].s:0)*Math.max(0,y-box(i).y);
 function draw(now){
   const t=now/1000;
-  const dtD=Math.min(.04,Math.max(0,(now-lastDraw)/1000));swing(dtD);lastDraw=now;
-  gi=0;gj=0;
-  beltTex.offset.y-=speed()*(busy()?1:.35)*dtD*beltR/LEN;
-  BELTMAT.emissive.set(doses.length>=BELT?0x4a1208:0x000000);
+  swing(Math.min(.04,(now-lastDraw)/1000));lastDraw=now;
   state.jars.forEach((j,i)=>{if(views[i]&&views[i].cap===j.cap)return;if(views[i])scene.remove(views[i].root);views[i]=tubeView(j.cap);});
   views.forEach((v,i)=>{
     const j=state.jars[i];v.root.visible=!!j&&!broken;if(!j)return;
-    const a=box(i),HZ_=a.hz,JH=HZ_?a.w:a.h,base=HZ_?V(a.xf,a.cy):V(a.cx,a.y+JH),sk=HZ_?0:sway[i].s,sg=a.sgn;
+    const a=box(i),JH=a.h,base=V(a.cx,a.y+JH),sk=sway[i].s;
     v.ring.visible=j.only!==null;if(j.only!==null)v.ring.material=LIQ[j.only];
     if(shake.i===i&&now<shake.t)base.x+=Math.sin(now/25)*4;
-    v.root.matrixAutoUpdate=false;if(HZ_)v.root.matrix.set(0,sg,0,base.x, -sg,0,0,base.y, 0,0,1,0, 0,0,0,1);else v.root.matrix.set(1,-sk,0,base.x+sk*JH, 0,1,0,base.y, 0,0,1,0, 0,0,0,1);v.root.matrixWorldNeedsUpdate=true;
+    v.root.matrixAutoUpdate=false;v.root.matrix.set(1,-sk,0,base.x+sk*JH, 0,1,0,base.y, 0,0,1,0, 0,0,0,1);v.root.matrixWorldNeedsUpdate=true;
     const locked=j.lock>state.done;
-    v.wall.material=locked?LOCKED:BAG;
+    v.wall.material=v.bottom.material=locked?LOCKED:GLASS;
     v.label.visible=locked;if(locked){const tx=lockTex(j.lock-state.done);if(v.label.material.map!==tx){v.label.material.map=tx;v.label.material.needsUpdate=true;}}
     v.cork.visible=j.done&&!filling(i);
-    const real=disp[i]||[],U=real.length,cntG=locked||broken?0:Math.ceil(U/GPER);
-    v.marks.forEach((m,u)=>m.visible=u<j.h&&u*N<U&&!locked);
-    if(cntG>v.prev){ // un diamant tombe sur le tas : ceux d'en dessous s'entrechoquent
-      const s=cntG-1;for(let q=1;q<=3;q++){const g=v.phys[s-q*6];if(g){g.vy-=26;g.vx+=(Math.random()-.5)*50;g.vr+=(Math.random()-.5)*6;}}
-      if(cntG%12===0)clink();
-      if(cntG%KG===1){const sp=v.sparks.find(s=>s.t<=0)||v.sparks[0];sp.t=.5;sp.x=(Math.random()-.5)*14;sp.y=9+Math.floor(s/6)*2.4+4;}}
-    v.prev=cntG;
-    for(let s=0;s<cntG;s++){const g=v.phys[s],row=Math.floor(s/6),col=s%6,n=Math.floor(s/KG),r=Math.floor((s%KG)/6);
-      g.vx+=(-g.ox*110-g.vx*6-sway[i].v*6)*dtD;g.vy+=(-g.oy*110-g.vy*6)*dtD;g.vr+=(-g.rz*80-g.vr*5)*dtD;
-      g.ox+=g.vx*dtD;g.oy+=g.vy*dtD;g.rz+=g.vr*dtD;
-      const lx=(col-2.5)*4.3+(row%2?1.2:-1.2)+g.ox,ly=9+row*2.4+g.oy;
-      let c=GEMCOL[real[Math.min(U-1,Math.floor(s*GPER))]];
-      if(n<j.h)c=GREY;
-      else{ // deux couleurs voisines se mêlent à leur frontière
-        if(r<=1&&n>0&&n-1>=j.h&&real[(n-1)*N]!==real[n*N])c=tmpC.copy(c).lerp(GEMCOL[real[(n-1)*N]],.45);
-        else if(r>=8&&(n+1)*N<U&&real[(n+1)*N]!==real[n*N])c=tmpC.copy(c).lerp(GEMCOL[real[(n+1)*N]],.45);}
-      if(HZ_)putGem(base.x+sg*ly,base.y-sg*lx,0,.15*Math.sin(g.ph),.15*Math.cos(g.ph*2),g.rz*.4-sg*1.5708,5.9,5.9,c);else putGem(base.x+sk*JH+lx-sk*ly,base.y+ly,0,.15*Math.sin(g.ph),.15*Math.cos(g.ph*2),g.rz*.4,5.9,5.9,c);}
-    v.glows.forEach((s,n)=>{const ok=!locked&&(n+1)*N<U&&n>=j.h&&real[n*N]!==real[(n+1)*N];s.visible=ok;
-      if(ok){s.material.color.set(COL[real[n*N]]).lerp(new T.Color(COL[real[(n+1)*N]]),.5);s.material.opacity=.55+.3*Math.sin(t*4+n+i);s.position.set(0,29+24*n,4);}});
-    v.sparks.forEach(sp=>{if(sp.t>0){sp.t-=dtD;sp.s.visible=sp.t>0;sp.s.position.set(sp.x,sp.y,R);const k=Math.max(0,sp.t/.5);sp.s.scale.setScalar(8+22*(1-k));sp.s.material.opacity=k;}});
+    const real=disp[i]||[],q=real.map((c,n)=>n<j.h*N?-1:c),px=UH/N,y=n=>2+Math.max(BOT,n*px);
+    v.marks.forEach((m,u)=>m.visible=u<j.h&&!locked);
+    const nowMs=performance.now(),an=mixAnim[i];let kk=1;if(an){kk=Math.min(1,(nowMs-an.t0)/1500);if(kk>=1)delete mixAnim[i];}
+    const ek=kk*kk*(3-2*kk),cnt=v.cap*N,col=n=>{let r=q[Math.min(q.length-1,n)];if(r<0)return[93,107,130];let rgb=COLRGB[r];
+      if(an&&n>=an.start&&n<q.length){const o=COLRGB[n<an.mid?an.tc:an.c],m=COLRGB[an.m];rgb=[o[0]+(m[0]-o[0])*ek,o[1]+(m[1]-o[1])*ek,o[2]+(m[2]-o[2])*ek];}return rgb;};
+    for(let n=0;n<cnt;n++){const c=q.length?col(n):[0,0,0];v.data[n*4]=c[0];v.data[n*4+1]=c[1];v.data[n*4+2]=c[2];v.data[n*4+3]=255;}
+    v.tex.needsUpdate=true;
+    const full=q.length>0,top=full?y(q.length):0,moving=pouring(i)||disp[i].length!==j.b.length*N||!!an;
+    v.liq.visible=v.surf.visible=full;
+    if(full){const u=v.liq.material.uniforms;u.level.value=top;u.time.value=t;u.mixw.value=3.2+(an?16*(1-ek):0);
+      const tc=col(q.length-1);v.surfMat.color.setRGB(tc[0]/255,tc[1]/255,tc[2]/255).convertSRGBToLinear().lerp(new T.Color(1,1,1),.12);v.surfMat.emissive.copy(v.surfMat.color).multiplyScalar(.2);
+      v.surf.position.y=top+.3;const w=moving?(an?.2:.13):.025;v.surf.rotation.set(Math.sin(t*5+i)*w,0,Math.cos(t*4+i*2)*w);}
+    v.bubbles.forEach((b,n)=>{const f=(t*(moving?.9:.12)+n*.21+i*.37)%1,hh=BOT+f*(top-BOT-4);
+      b.visible=full&&(moving||n<2)&&top>BOT+6;b.position.set(Math.sin(n*2.7+i+t)*11,hh,RL+1);b.scale.setScalar(1+n%3*.7);});
+    const landing=doses.some(d=>d.to===i&&d.p-d.in*GAP>d.U+d.R+d.D*.8);
+    v.splash.forEach((b,n)=>{const f=(t*2.6+n/6)%1,a2=n*1.05+i;b.visible=landing;
+      if(landing){b.material=LIQ[real.length?real[real.length-1]:state.jars[i].b[0]];b.position.set(Math.cos(a2)*f*15,Math.max(BOT,q.length*px)+2+Math.sin(f*Math.PI)*13,Math.sin(a2)*f*15);b.scale.setScalar(2.6*(1-f)+.5);}});
   });
-  // le flux de diamants sur le tapis roulant : chaque dose est un filet de petits diamants
-  if(!broken)for(const d of doses){d.sd=d.sd||Math.random()*100;
-    for(let k=0;k<KF;k++){const u=d.p-k*(N/KF)*GAP;if(u<=0)continue;const end=d.U+d.R+d.D;if(d.to!==null&&u>=end)continue;
-      if(!(d.to!==null&&u>=d.U+d.R)&&u>=d.U){const sp=((box(d.from).port+u-d.U)%LEN+LEN)%LEN;if(sp<TUN||sp>HIDS)continue;}
-      const p=posOf(d,u,7),h1=Math.sin((d.sd+k)*12.9898)*43758.5453,h2=Math.sin((d.sd+k)*78.233)*12345.678,onBelt=u>=d.U&&(d.to===null||u<d.U+d.R),
-        jx=(h1-Math.floor(h1)-.5)*(onBelt?22:7),jy=(h2-Math.floor(h2)-.5)*(onBelt?22:3);
-      putGem(p.x+jx,p.y+jy,p.z+(k%3)*1.2,k+u*.05,t*3+k,t*2+k,9.5,9.5,tmpC2.copy(GEMCOL[d.c]).lerp(WHITE,0),true);}}
-  GEMS.count=gi;GEMS.instanceMatrix.needsUpdate=true;GEMS.instanceColor.needsUpdate=true;GEMS2.count=gj;GEMS2.instanceMatrix.needsUpdate=true;GEMS2.instanceColor.needsUpdate=true;
+  // le liquide en mouvement : un filet continu qui ondule
+  streams.forEach(m=>{scene.remove(m);if(m.geometry!==BALL)m.geometry.dispose();});streams=[];
+  for(const d of doses){
+    const a=box(d.from),z=d.o,end=d.to===null?Infinity:d.U+d.R+d.D;
+    const hi=Math.min(end,d.p-d.in*GAP),lo=Math.max(0,d.p-N*GAP);
+    if(hi<=lo)continue;
+    const pos=u=>{
+      if(u<d.U){const f=u/d.U,y=a.ty+d.U-u;return V(a.cx+lean(d.from,y),y,z*f);}
+      if(d.to===null||u<d.U+d.R)return smooth(a.port+u-d.U,z);
+      const b=box(d.to),f=Math.min(1,(u-d.U-d.R)/d.D);const y=b.ty+d.D*f;return V(b.cx+lean(d.to,y),y,z*(1-f));};
+    const n=Math.max(2,Math.ceil((hi-lo)/7)),pts=[];
+    for(let k=0;k<=n;k++){const u=lo+(hi-lo)*k/n,p=pos(u);p.y+=Math.sin(u/11-t*9)*.9;pts.push(p);}
+    const m=mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),n*2,9,12,false),LIQ[d.c]);streams.push(m);
+    for(const p of [pts[0],pts[n]]){const b=mesh(BALL,LIQ[d.c]);b.position.copy(p);b.scale.setScalar(9);streams.push(b);}
+  }
+  // petit jet d'eau à la sortie du tube
+  let ji=0;
+  for(const d of doses){if(d.out>=N||d.p<=0)continue;const a=box(d.from);
+    for(let q=0;q<10&&ji<jets.length;q++){const f=((t*2.4+q/10+d.from*.37)%1),vx=(((q*37)%11)-5)/5*17,up=100*f-105*f*f,m=jets[ji++];
+      m.visible=true;m.material=LIQ[d.c];m.position.copy(V(a.cx+vx*f+lean(d.from,a.y)*0,a.y-14-up,8));m.scale.setScalar(2.7*(1-.35*f));}}
+  for(;ji<jets.length;ji++)jets[ji].visible=false;
+  PIPE_RING.uniforms.tint.value.set(doses.length>=BELT?0xff8a6a:0x7fb8e8);
   renderer.render(scene,cam);
 }
-const HINTS={3:'Nouveau : diamants cachés « ? ».',6:'Nouveau : un ruban de couleur impose la couleur acceptée.',10:'Nouveau : des sacs de 5 et de 3 diamants. Il faut 4 diamants pour fermer un sac.',16:'Nouveau : le tapis ne porte plus que 6 diamants.',45:'Nouveau : le tapis ne porte plus que 5 diamants.'};
+const HINTS={3:'Nouveau : couleurs cachées « ? ».',6:'Nouveau : un anneau de couleur impose la couleur acceptée.',10:'Nouveau : des tubes de 5 et de 3 doses. Il faut 4 doses pour valider.',16:'Nouveau : le circuit ne contient plus que 6 doses.',45:'Nouveau : le circuit ne contient plus que 5 doses.'};
 const NOMS=['rouge','bleu','vert','jaune','violet','rose','turquoise','marron','blanc','vert citron','orange','noir'];
-function recette(){const r=$('recette');if(!pro||!MIXES.length){r.hidden=true;return;}r.hidden=false;
+function recette(){const r=$('recette');if(!MIXES.length){r.hidden=true;return;}r.hidden=false;
   r.innerHTML=MIXES.map(([a,b,m])=>'<span class="r"><i style="background:'+COL[a]+'"></i>+<i style="background:'+COL[b]+'"></i>=<i style="background:'+COL[m]+'"></i></span>').join('');}
 function status(){recette();
-  if(broken){$('msg').textContent='💥 Patatras ! Vous avez secoué trop fort : les sacs sont déchirés.';$('undo').disabled=true;$('extra').disabled=true;$('next').hidden=true;return;}
+  if(broken){$('msg').textContent='💥 Patatras ! Vous avez secoué trop fort : les tubes sont cassés.';$('undo').disabled=true;$('extra').disabled=true;$('next').hidden=true;return;}
   const won=state.done===colors&&!doses.length;
   const stuck=!won&&doses.length>=BELT&&!busy()&&!doses.some(d=>state.jars.some((_,i)=>accepts(i,d.c)));
-  $('lvl').textContent=(pro?'🎨 Pro ':'Niveau ')+(pro?levelP:level);$('mode').textContent=pro?'🎨 Pro':'🎨';$('mode').classList.toggle('on',pro);$('prog').textContent=state.done+' / '+colors;
-  $('next').hidden=!won;$('undo').disabled=!history.length||won||!undos;$('undo').textContent='↶ Annuler ('+undos+')';$('extra').hidden=(pro?levelP:level)>BONUS_UNTIL;$('extra').disabled=used||won;
-  $('msg').textContent=won?'Bravo, niveau réussi ! 🎉':stuck?'Tapis bloqué : annulez ou recommencez.':pro&&!history.length?'Mode pro : '+MIXES.map(([a,b,m])=>NOMS[a]+' + '+NOMS[b]+' = '+NOMS[m]).join(' ; ')+'. Versez-les dans le même sac pour les mélanger : à la fin, il ne doit plus rester que des sacs d’une seule couleur.':HINTS[level]&&!history.length&&!pro?HINTS[level]:level===1&&!history.length?'Touchez un sac : les diamants du dessus partent sur le tapis roulant.':'Sur le tapis : '+doses.length+' / '+BELT+(doses.length>=BELT?' (plein)':'');
+  $('lvl').textContent='Niveau '+level;$('prog').textContent=state.done+' / '+colors;
+  $('next').hidden=!won;$('undo').disabled=!history.length||won||!undos;$('undo').textContent='↶ Annuler ('+undos+')';$('extra').hidden=level>BONUS_UNTIL;$('extra').disabled=used||won;
+  $('msg').textContent=won?'Bravo, niveau réussi ! 🎉':stuck?'Circuit bloqué : annulez ou recommencez.':HINTS[level]&&!history.length?HINTS[level]:level===1&&!history.length&&MIXES.length?'Les couleurs se mélangent : versez-les ensemble (voir la recette en haut). À la fin, chaque tube doit être d’une seule couleur.':level===1&&!history.length?'Touchez des tubes : leur couleur du dessus part sur le circuit.':'Sur le circuit : '+doses.length+' / '+BELT+(doses.length>=BELT?' (plein)':'');
 }
 let broken=false,shaken=0,lastShake=0,warned=0,actx2,fx=null,fxId=0;
 const grav={x:0,y:0,z:0};let gravOk=false;
@@ -629,11 +587,11 @@ addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(a&
 function onScreen(x,y){const v=new T.Vector3(x-W/2,H/2-y,0).project(cam),r=cv.getBoundingClientRect();return[r.left+(v.x+1)/2*r.width,r.top+(1-v.y)/2*r.height];}
 function smash(){
   const drops=[],shards=[],rnd=(a,b)=>a+Math.random()*(b-a);
-  state.jars.forEach((j,i)=>{const a=box(i),top=onScreen(a.x,a.y),bot=onScreen(a.x+a.w,a.y+a.h),w=bot[0]-top[0],h=bot[1]-top[1],n=j.b.length;
+  state.jars.forEach((j,i)=>{const a=box(i),top=onScreen(a.cx-JW/2,a.y),bot=onScreen(a.cx+JW/2,a.y+a.h),w=bot[0]-top[0],h=bot[1]-top[1],n=j.b.length;
     for(let k=0;k<14;k++)shards.push({x:top[0]+rnd(0,w),y:top[1]+rnd(0,h),vx:rnd(-160,160),vy:rnd(-220,60),a:rnd(0,6),s:rnd(-9,9),r:rnd(.18,.5)*w});
     j.b.forEach((c,u)=>{for(let k=0;k<26;k++)drops.push({c:COL[c],x:top[0]+rnd(w*.1,w*.9),y:bot[1]-(u+Math.random())*h/j.cap,vx:rnd(-90,90),vy:rnd(-130,50),r:rnd(.09,.2)*w,wait:rnd(0,.5)});});
   });
-  doses.forEach(d=>{const a=box(d.from),p=onScreen(a.hz?a.cx:a.cx,a.hz?a.cy:a.ty);for(let k=0;k<20;k++)drops.push({c:COL[d.c],x:p[0]+rnd(-30,30),y:p[1],vx:rnd(-90,90),vy:rnd(-60,60),r:rnd(3,6),wait:rnd(0,.7)});});
+  doses.forEach(d=>{const a=box(d.from),p=onScreen(a.cx,a.ty);for(let k=0;k<20;k++)drops.push({c:COL[d.c],x:p[0]+rnd(-30,30),y:p[1],vx:rnd(-90,90),vy:rnd(-60,60),r:rnd(3,6),wait:rnd(0,.7)});});
   broken=true;doses=[];history=[];status();crash(1.1,.6);if(navigator.vibrate)navigator.vibrate([90,40,200]);
   const c=document.createElement('canvas');c.id='casse';c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10';document.body.appendChild(c);
   const dpr=Math.min(2,devicePixelRatio||1),W2=innerWidth,H2=innerHeight;c.width=W2*dpr;c.height=H2*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
@@ -660,10 +618,10 @@ function screenToBoard(cx,cy){const r=cv.getBoundingClientRect(),hit=new T.Vecto
   ray.ray.intersectPlane(plane,hit);return[hit.x+W/2,H/2-hit.y];}
 cv.addEventListener('click',e=>{
   const [x,y]=screenToBoard(e.clientX,e.clientY);
-  const i=state.jars.findIndex((_,k)=>{const a=box(k);return x>=a.x-6&&x<=a.x+a.w+6&&y>=a.y-10&&y<=a.y+a.h+8;});
+  const i=state.jars.findIndex((_,k)=>{const a=box(k);return x>=a.x-6&&x<=a.x+JW+6&&y>=a.y-10&&y<=a.y+a.h+8;});
   if(i>=0)tap(i);
 });
-function start(){repair();const l=pro?makeLevelPro(levelP):makeLevel(level);state=l.s;colors=l.colors;history=[];used=false;undos=UNDOS;base=state.jars.length;layout(Math.ceil((base+1)/PERROW));DOSE=LEN/BELT*.97;GAP=DOSE/N;buildScene();sync();status();}
+function start(){repair();const l=makeLevel(level);state=l.s;colors=l.colors;history=[];used=false;undos=UNDOS;base=state.jars.length;layout(Math.ceil((base+1)/6));DOSE=LEN/BELT*.97;GAP=DOSE/N;buildScene();sync();status();}
 $('undo').onclick=()=>{const u=undos&&history.pop();if(u){undos--;({state,doses,disp,used}=u);status();}};
 $('gear').onclick=$('hgear').onclick=()=>{$('menu').hidden=false;$('info').textContent='Version '+VERSION;};
 $('close').onclick=()=>{$('menu').hidden=true;};
@@ -677,8 +635,7 @@ window.updateResult=t=>{$('info').textContent=t;};
 $('redo').onclick=()=>start();
 $('extra').onclick=()=>{if(used||level>BONUS_UNTIL)return;history.push({state:clone(state),doses:doses.map(d=>({...d})),disp:disp.map(q=>q.slice()),used});
   state.jars.push({b:[],cap:CAP,lock:0,done:false,only:null,h:0});disp.push([]);used=true;status();};
-$('next').onclick=()=>{if(pro){levelP++;try{localStorage.setItem('billes-niveau-pro',levelP)}catch(e){}}else{level++;try{localStorage.setItem('billes-niveau',level)}catch(e){}}start();};
-$('mode').onclick=()=>{pro=!pro;try{localStorage.setItem('billes-mode',pro?'pro':'normal')}catch(e){}start();};
+$('next').onclick=()=>{level++;try{localStorage.setItem('billes-niveau',level)}catch(e){}start();};
 start();
 let last=performance.now();
 (function loop(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!$('tubes').hidden){step(dt);draw(now);}requestAnimationFrame(loop);})(last);
