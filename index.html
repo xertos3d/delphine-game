@@ -332,7 +332,7 @@ function makeLevel(n){
 }
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
-const VERSION=38,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=39,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
@@ -1718,17 +1718,17 @@ function size(){const r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePix
 const shipY=()=>H-74;
 function newRound(){
   round++;const pool=[0,1,2,3,4,5,6,7];for(let i=7;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-  order=pool.slice(0,5);idx=0;const per=Math.min(6,4+Math.floor((round-1)/3));
+  order=pool.slice(0,4);idx=0;const per=Math.min(6,4+Math.floor((round-1)/3));
   const nb=round>=2?Math.min(4,1+Math.floor((round-2)/2)):0,nd=round>=3?Math.min(4,round-2):0,nf=round>=4?Math.min(4,Math.floor(round/2)-1):0;
   const list=[];for(const c of order)for(let i=0;i<per;i++)list.push({c,kind:'n',hp:1});
   for(let i=0;i<nb;i++)list.push({c:-1,kind:'bomb',hp:1});
-  for(let i=0;i<nd;i++)list.push({c:pool[5+i%3],kind:'decoy',hp:1});
+  for(let i=0;i<nd;i++)list.push({c:pool[4+i%4],kind:'decoy',hp:1});
   for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}
   const good=list.filter(f=>f.kind==='n');for(let i=0;i<nf&&i<good.length;i++)good[Math.floor(Math.random()*good.length)].hp=2;
   const cols=5,rows=Math.ceil((list.length+3)/cols);slots=[];const top=152,bot=shipY()-70,gap=Math.min(86,(bot-top)/Math.max(1,rows-1));
   for(let r=0;r<rows;r++)for(let k=0;k<cols;k++)slots.push({x:44+k*68,y:top+r*gap});
   flasks=list.map((f,i)=>({c:f.c,kind:f.kind,hp:f.hp,slot:i,x:slots[i].x,y:slots[i].y,alive:true,wob:0}));
-  got=0;total=NEED*5;timeMax=timeLeft=Math.round(14+total*2.4);swapT=1.2;phase='memo';pt=0;streak=0;fog=0;fogT=5;
+  got=0;total=NEED*4;timeMax=timeLeft=Math.round(14+total*2.6);swapT=1.2;phase='memo';pt=0;streak=0;fog=0;fogT=5;
   news=({2:'Nouveau : bombes noires, ne les touchez pas !',3:'Nouveau : fioles leurres, d’une autre couleur',4:'Nouveau : fioles givrées, 2 touches',5:'Nouveau : brouillard, les couleurs disparaissent'})[round]||'';}
 function reset(){parts=[];beams=[];score=0;round=0;t=0;shake=0;flash=0;msg='';msgT=0;size();newRound();}
 function boom(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=40+Math.random()*130;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,c,l:.7+Math.random()*.5,r:1.5+Math.random()*2.5});}}
@@ -1737,7 +1737,7 @@ function spawn(kind){
   const used=new Set(flasks.filter(f=>f.alive).map(f=>f.slot)),free=[];slots.forEach((s,i)=>{if(!used.has(i))free.push(i);});if(!free.length)return;
   const sl=free[Math.floor(Math.random()*free.length)];let c=-1;
   if(kind!=='bomb'){const n=k=>flasks.filter(f=>f.alive&&f.kind==='n'&&f.c===order[k]).length;
-    c=n(idx)<3?order[idx]:(idx<4&&n(idx+1)<2?order[idx+1]:order[Math.floor(Math.random()*5)]);}
+    c=n(idx)<3?order[idx]:(idx<3&&n(idx+1)<2?order[idx+1]:order[Math.floor(Math.random()*4)]);}
   flasks.push({c,kind:kind||'n',hp:1,slot:sl,x:slots[sl].x,y:slots[sl].y,alive:true,wob:.35});}
 function swaps(){const n=round>=5?3:round>=3?2:1;
   for(let q=0;q<n;q++){const a=Math.floor(Math.random()*slots.length);let b=Math.floor(Math.random()*slots.length);if(b===a)b=(a+1)%slots.length;
@@ -1763,7 +1763,7 @@ function tap(x,y){
   if(!best_||bd>36)return;const f=best_;
   if(f.kind==='bomb'){f.alive=false;boom(f.x,f.y+12,'#9aa4b5',30);boom(f.x,f.y+12,'#F08A24',14);timeLeft=Math.max(0,timeLeft-8);streak=0;shake=.5;flash=.4;say('Bombe ! −8 secondes');spawn('bomb');if(timeLeft<=0)end();return;}
   if(f.c===order[idx]){if(f.hp>1){f.hp--;f.wob=.25;boom(f.x,f.y+8,'#dff4ff',10);return;}f.alive=false;boom(f.x,f.y+12,COLS[f.c],22);streak++;score+=10+Math.min(streak,10);
-    spawn();got++;if(got>=NEED){got=0;idx++;if(idx>=5){const b=Math.round(timeLeft*5);score+=b;phase='clear';pt=0;say('Manche réussie ! +'+b);}else say('Couleur suivante !');}}
+    spawn();got++;if(got>=NEED){got=0;idx++;if(idx>=4){const b=Math.round(timeLeft*5);score+=b;phase='clear';pt=0;say('Manche réussie ! +'+b);}else say('Couleur suivante !');}}
   else{timeLeft=Math.max(0,timeLeft-6);streak=0;shake=.4;flash=.35;f.wob=.4;say('−6 secondes');if(timeLeft<=0)end();}}
 function flask(x,y,c,a,sc,kind,hp){g.save();g.translate(x,y);if(sc)g.scale(sc,sc);if(a)g.rotate(a);
   g.fillStyle='rgba(185,214,238,.35)';g.strokeStyle='#cfe6f7';g.lineWidth=.8;g.fillRect(-5,-18,10,14);g.strokeRect(-5,-18,10,14);
@@ -1788,8 +1788,8 @@ function draw(){
   if(flash>0){g.fillStyle='rgba(226,75,74,'+flash*.5+')';g.fillRect(0,0,360,H);}
   if(phase==='memo'){
     txt('Manche '+round,180,H*.2,'500 24px system-ui,sans-serif','#fff');
-    txt('Retenez l’ordre des 5 couleurs',180,H*.2+32,'15px system-ui,sans-serif','#9db4d8');
-    for(let i=0;i<5;i++){const x=44+i*68,y=H*.42;flask(x,y,COLS[order[i]],0,1.25);txt(String(i+1),x,y+62,'500 20px system-ui,sans-serif','#F2C230');txt(NOM[order[i]],x,y+84,'12px system-ui,sans-serif','#cfe0f5');}
+    txt('Retenez l’ordre des 4 couleurs',180,H*.2+32,'15px system-ui,sans-serif','#9db4d8');
+    for(let i=0;i<4;i++){const x=60+i*80,y=H*.42;flask(x,y,COLS[order[i]],0,1.5);txt(String(i+1),x,y+70,'500 20px system-ui,sans-serif','#F2C230');txt(NOM[order[i]],x,y+92,'13px system-ui,sans-serif','#cfe0f5');}
     txt('Il faudra toucher toutes les fioles de la 1ère,',180,H*.64,'14px system-ui,sans-serif','#9db4d8');txt('puis de la 2e, et ainsi de suite, vite.',180,H*.64+20,'14px system-ui,sans-serif','#9db4d8');
     if(news)txt(news,180,H*.73,'500 14px system-ui,sans-serif','#F2C230');
     g.globalAlpha=pt>1?.6+.4*Math.sin(t*5):.25;txt('Touchez pour commencer',180,H*.82,'500 17px system-ui,sans-serif','#7CF0FF');g.globalAlpha=1;
@@ -1803,7 +1803,7 @@ function draw(){
     const fr=Math.max(0,timeLeft/timeMax);g.fillStyle='#1d2f5e';g.beginPath();g.roundRect(20,52,320,12,6);g.fill();g.fillStyle=fr>.3?'#3FB26B':'#E24B4A';g.beginPath();g.roundRect(20,52,Math.max(0,320*fr),12,6);g.fill();
     txt(Math.ceil(timeLeft)+' s',180,86,'500 13px system-ui,sans-serif','#E8EEF6');
     txt('Manche '+round,20,86,'12px system-ui,sans-serif','#9db4d8','left');txt(String(score),340,86,'500 14px system-ui,sans-serif','#F2C230','right');
-    for(let i=0;i<5;i++){const x=100+i*40,y=112;g.beginPath();g.arc(x,y,11,0,6.283);if(i<idx){g.fillStyle=COLS[order[i]];g.fill();}else{g.fillStyle='rgba(255,255,255,.08)';g.fill();g.lineWidth=i===idx?2.5:1;g.strokeStyle=i===idx?'#7CF0FF':'#3a4f80';g.stroke();txt('?',x,y+5,'500 13px system-ui,sans-serif',i===idx?'#7CF0FF':'#6d82ad');}}
+    for(let i=0;i<4;i++){const x=120+i*40,y=112;g.beginPath();g.arc(x,y,11,0,6.283);if(i<idx){g.fillStyle=COLS[order[i]];g.fill();}else{g.fillStyle='rgba(255,255,255,.08)';g.fill();g.lineWidth=i===idx?2.5:1;g.strokeStyle=i===idx?'#7CF0FF':'#3a4f80';g.stroke();txt('?',x,y+5,'500 13px system-ui,sans-serif',i===idx?'#7CF0FF':'#6d82ad');}}
     if(msgT>0){g.globalAlpha=Math.min(1,msgT*2);txt(msg,180,H/2+4,'500 22px system-ui,sans-serif','#fff');g.globalAlpha=1;}
     if(phase==='over'){g.fillStyle='rgba(8,18,38,.78)';g.fillRect(0,0,360,H);txt('Temps écoulé',180,H/2-34,'500 28px system-ui,sans-serif','#fff');txt(score+' points'+(score>=best&&score>0?' · nouveau record !':''),180,H/2,'16px system-ui,sans-serif','#F2C230');txt('Record '+best+' · manche '+round,180,H/2+26,'14px system-ui,sans-serif','#9db4d8');g.globalAlpha=pt>1?1:.3;txt('Touchez pour rejouer',180,H/2+64,'16px system-ui,sans-serif','#7CF0FF');g.globalAlpha=1;}
   }
