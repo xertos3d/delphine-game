@@ -329,7 +329,7 @@ function makeLevel(n){
 }
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
-const VERSION=32,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=33,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
@@ -376,6 +376,14 @@ function accepts(i,c){const j=state.jars[i];
 function reserve(d,i){const j=state.jars[i];
   d.D=Math.max(1,floor(i)-j.b.length*UH-box(i).ty);d.to=i;put(j,d.c);
   if(full(j)){j.done=true;j.h=0;state.done++;}}
+// à la fin, les tubes vides en trop tombent
+function pruneEmpty(){
+  if(!state||broken||busy()||state.done===colors)return;
+  const R=colors-state.done,allowed=R>=4?99:R>=2?2:1;
+  const em=[];state.jars.forEach((j,i)=>{if(!j.done&&!j.b.length&&j.lock<=state.done)em.push(i);});
+  let extra=em.length-allowed;
+  while(extra-->0){const i=em.pop(),j=state.jars[i];j.done=true;j.drop=true;}
+}
 let tapN=0,tapI=-1,tapT=0;
 function coeurs(i){const c=$('cv').getBoundingClientRect(),a=box(i),x=c.left+(a.cx/W)*c.width;
   for(let k=0;k<3;k++){const e=document.createElement('div');e.className='coeur';e.textContent=['❤️','💖','💗'][k];
@@ -520,7 +528,7 @@ function draw(now){
     v.ring.visible=j.only!==null;if(j.only!==null)v.ring.material=LIQ[j.only];
     if(shake.i===i&&now<shake.t)base.x+=Math.sin(now/25)*4;
     let fall=0,rot=0;
-    if(j.done&&!filling(i)){if(!v.doneT)v.doneT=now;const tt=(now-v.doneT)/1000-2;
+    if(j.done&&!filling(i)){if(!v.doneT)v.doneT=now;const tt=(now-v.doneT)/1000-(j.drop?.5:2);
       if(tt>0){fall=tt*tt*1100;rot=(i%2?1:-1)*Math.min(1.6,tt*1.3);if(tt<.25)base.x+=Math.sin(tt*90)*3*(1-tt*4);}}
     else v.doneT=0;
     if(v.gagT){const tt=(now-v.gagT)/1000;if(tt>3.2)v.gagT=0;else if(tt>.3){const u=tt-.3;fall=Math.max(fall,u*u*1100);rot=(i%2?1:-1)*Math.min(1.6,u*1.3);}else base.x+=Math.sin(tt*90)*3;}
@@ -531,7 +539,7 @@ function draw(now){
     const locked=j.lock>state.done;
     v.wall.material=v.bottom.material=locked?LOCKED:GLASS;
     v.label.visible=locked;if(locked){const tx=lockTex(j.lock-state.done);if(v.label.material.map!==tx){v.label.material.map=tx;v.label.material.needsUpdate=true;}}
-    v.cork.visible=j.done&&!filling(i);
+    v.cork.visible=j.done&&!filling(i)&&!j.drop;
     const real=disp[i]||[],q=real.map((c,n)=>n<j.h*N?-1:c),px=UH/N,y=n=>2+Math.max(BOT,n*px);
     v.marks.forEach((m,u)=>m.visible=u<j.h&&!locked);
     const nowMs=performance.now(),an=mixAnim[i];let kk=1;if(an){kk=Math.min(1,(nowMs-an.t0)/2200);if(kk>=1)delete mixAnim[i];}
@@ -667,7 +675,8 @@ $('extra').onclick=()=>{if(used||level>BONUS_UNTIL)return;history.push({state:cl
 $('next').onclick=()=>{level++;try{localStorage.setItem('billes-niveau',level)}catch(e){}start();};
 start();
 let last=performance.now();
-(function loop(now){const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!$('tubes').hidden){step(dt);draw(now);}requestAnimationFrame(loop);})(last);
+(function loop(now){try{if(!$('tubes').hidden)pruneEmpty();}catch(e){}
+const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!$('tubes').hidden){step(dt);draw(now);}requestAnimationFrame(loop);})(last);
 function show(id){for(const s of ['home','tubes','bille','voile','regl'])$(s).hidden=s!==id;}
 $('go-tubes').onclick=()=>{show('tubes');status();};
 $('go-bille').onclick=()=>{show('bille');Bille.open();};
