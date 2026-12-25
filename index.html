@@ -287,10 +287,10 @@ function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t
 // chaque grille est choisie à l'avance ; chaque couleur remplit deux tubes
 // [dès le niveau, tubes à compléter, tubes vides, verrous, tubes à couleur imposée, paires de tubes 5/3, circuit, couleurs cachées]
 const PLAN=[[1,16,2,[2,4],0,0,7,0],[3,16,2,[2,4],0,0,7,1],[6,16,2,[2,4],2,0,7,1],[10,16,2,[2,5],2,1,7,1],[16,16,2,[3,6],2,1,6,1],[28,18,2,[3],2,1,6,1],[45,18,2,[4],2,1,5,1]];
-const SEEDS=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0];
+const SEEDS=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,1,2,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
 const MIXFROM=1;
 // niveaux avec mélanges : [dès le niveau, couleurs simples, paires à mélanger, tubes vides, verrous, circuit, couleurs cachées]
-const PLAN_MIX=[[1,7,1,3,[],7,0],[3,8,1,2,[2,4],7,0],[6,8,1,2,[2,4],7,1],[10,8,1,2,[3,6],6,1],[16,6,2,2,[3],6,1],[26,6,2,2,[4],5,1],[40,3,3,3,[3],5,1]];
+const PLAN_MIX=[[1,7,1,2,[],7,0],[3,8,1,1,[2,4],7,0],[6,8,1,1,[2,4],7,1],[10,8,1,1,[3,6],6,1],[16,6,2,1,[3],6,1],[26,6,2,1,[4],5,1],[40,3,3,2,[3],5,1]];
 const PAIRS=[[0,1,4],[3,2,9],[10,11,7]]; // rouge+bleu=violet, jaune+vert=vert citron, orange+noir=marron
 const PLAINC=[6,8,5,7,10,11,3,2,9,4,0,1];
 const planMix=k=>PLAN_MIX.filter(p=>k>=p[0]).pop();
@@ -337,7 +337,7 @@ function makeLevel(n){
 }
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
-const VERSION=42,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=43,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
