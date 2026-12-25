@@ -337,7 +337,7 @@ function makeLevel(n){
 }
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
-const VERSION=50,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=51,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
@@ -1853,7 +1853,7 @@ const STAFF=[
  {id:'saison',nom:'Saisonnier',ico:'🧑‍🌾',prix:50,sal:20,txt:'Ramasse les huîtres sauvages à chaque marée basse.'},
  {id:'ouvrier',nom:'Ouvrier ostréicole',ico:'👷',prix:200,sal:80,txt:'S’occupe de 24 poches : pose et détache les collecteurs, met en poche, retourne et récolte.'},
  {id:'cab',nom:'Employé de cabane',ico:'🧤',prix:150,sal:50,txt:'Nettoie une huître toutes les 2 s et l’envoie au dessalage.',niv:1},
- {id:'vendeur',nom:'Vendeur',ico:'🧑‍💼',prix:150,sal:60,txt:'Vend tout seul au marché ouvert qui paie le mieux.'}];
+ {id:'vendeur',nom:'Vendeur',ico:'🧑‍💼',prix:150,sal:60,txt:'Vend tout seul au marché ouvert qui paie le mieux, et exporte le naissain en trop.'}];
 const OUTILS=[
  {nom:'Cabane au bord du port',ico:'🛖',prix:300,txt:'Avec sa table et sa brosse : tu nettoies tes huîtres à la main. Les huîtres propres se vendent plus cher.'},
  {nom:'Bac de dessalage',ico:'💧',prix:250,txt:'Les huîtres propres y passent 40 s : elles se vendent au meilleur prix.'},
@@ -2011,9 +2011,13 @@ function vendre(i,auto){
   for(const k of ordre){const m=MARCHES[k];if(!marcheOK(m))continue;const pm=prixM(m);let reste=m.dem[saison()]-S.vendu[k];
     const L=m.gros?[['pret',pm],['propres',4],['stock',3]]:[['pret',pm],['propres',pm-2],['stock',5]];
     for(const[key,p]of L){if(reste<=0)break;const dz=Math.min(Math.floor(S[key]/12),reste);if(dz>0){S[key]-=dz*12;gain+=dz*p;dzT+=dz;reste-=dz;S.vendu[k]+=dz;}}}
+  if(auto&&S.naissain>GARDE+1000){const g2=venteNaissain(S.naissain-GARDE);if(g2)fx.push({m:'🧑‍💼 Naissain exporté : +'+g2+' €',t:1.2});}
   if(gain){addRev(gain);S.ventes+=dzT;if(!auto)flash('+'+gain+' € ('+dzT+' douzaine'+(dzT>1?'s':'')+')');else fx.push({m:'🧑‍💼 Vendu : +'+gain+' €',t:1.2});}
   return dzT;}
+const PN=30,GARDE=2000;
+function venteNaissain(n){n=Math.floor(Math.min(n,S.naissain)/100)*100;if(n<=0)return 0;const g=Math.round(n*PN/1000);S.naissain-=n;addRev(g);return g;}
 function act(a,i){
+  if(a==='naiss'){const n=i===1?S.naissain:1000;const g=venteNaissain(n);flash(g?'Naissain exporté : +'+g+' €':'Il faut au moins 100 bébés huîtres.');}
   if(a==='poser'){if(saison()%3)return flash('Les bébés huîtres arrivent au printemps et en été.');if(!S.collStock)return;S.coll.push({n:S.collStock,p:0});flash(S.collStock+' lot'+(S.collStock>1?'s':'')+' de collecteurs posés 🌊');S.collStock=0;}
   if(a==='detacher'){const c=S.coll[i];if(!c||c.p<1)return;S.coll.splice(i,1);S.naissain+=400*c.n;S.collStock+=c.n;flash('+'+400*c.n+' bébés huîtres !');}
   if(a==='enpoche'){if(S.naissain<100)return flash('Il faut 100 bébés huîtres par poche.');if(!S.pochesLibres)return flash('Achète des poches (onglet Gestion).');if(used()>=places())return flash('Plus de place sur tes tables.');
@@ -2041,6 +2045,7 @@ function conseil(){
   if(S.collStock&&!S.coll.length&&!S.naissain&&!S.lots.length)return saison()%3===0?'C’est la saison : pose tes collecteurs (▲ Élevage) !':'Les bébés huîtres arrivent au printemps et en été. En attendant, ramasse et vends.';
   if(S.naissain>=100&&!S.pochesLibres)return'Achète des poches pour tes bébés huîtres 🧺';
   if(S.naissain>=100&&used()<places()&&!S.staff.ouvrier)return'Mets tes bébés huîtres en poche (▲ Élevage).';
+  if(S.naissain>=5000&&!S.staff.vendeur)return'Tu as beaucoup de bébés huîtres : exporte-les (onglet Marché) 🐣';
   if(S.lots.some(l=>S.G>l.flip)&&!S.staff.ouvrier)return'Des poches ont besoin d’être retournées 🔄';
   if(!S.niv&&S.argent>=300)return'Achète ta cabane au bord du port (onglet Cabane) 🛖';
   if(S.pret>=capPret()&&!S.staff.vendeur)return'Ton stockage est plein : va vendre au marché !';
@@ -2085,6 +2090,7 @@ function render(){
       else h+='<p class="hnote">Ta cabane est entièrement équipée 🎉</p>';}
   }else if(tab==='marche'){
     h+='<h3>Vendre</h3><p class="hnote">Dessalées : '+S.pret+' · Propres : '+S.propres+' · Sales : '+S.stock+(S.staff.vendeur?'<br>🧑‍💼 Ton vendeur vend tout seul.':'')+'</p>';
+    h+='<div class="hcard"><b>🐣 Export de naissain</b><span class="hprix">'+PN+' € les 1 000 bébés huîtres</span><small>Les ostréiculteurs de Bretagne et de Normandie achètent le naissain du Bassin, tous les jours.'+(S.staff.vendeur?' Ton vendeur exporte tout seul ce qui dépasse '+GARDE.toLocaleString('fr-FR')+'.':'')+'</small><small>Tu en as '+S.naissain.toLocaleString('fr-FR')+'.</small><div class="hbtns"><button data-a="naiss" data-i="0"'+(S.naissain<1000?' class="off"':'')+'>Vendre 1 000</button><button data-a="naiss" data-i="1"'+(S.naissain<100?' class="off"':'')+'>Tout vendre</button></div></div>';
     MARCHES.forEach((m,i)=>{const op=m.jours.includes(jour()),pm=prixM(m),ok=!m.bateau||S.own.bateau,rest=m.dem[saison()]-S.vendu[i];
       h+='<div class="hcard"><b>'+m.nom+'</b><span class="hprix">'+(m.gros?'Dessalées '+pm+' € · propres 4 € · sales 3 €':'Dessalées '+pm+' € · propres '+(pm-2)+' € · sales 5 €')+'</span><small>la douzaine · '+(m.gros?'achète tout, tous les jours, mais moins cher':'achète encore '+Math.max(0,rest)+' douzaines aujourd’hui · ouvert : '+m.jours.map(j=>JOURS[j].slice(0,3)).join(', '))+'</small>'+
       (!ok?'<em>Il faut la pinasse pour y aller 🚤</em>':op?'<button data-a="vendre" data-i="'+i+'"'+(rest<=0?' class="off"':'')+'>Vendre</button>':'<em>Fermé aujourd’hui</em>')+'</div>';});
