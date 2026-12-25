@@ -23,6 +23,7 @@ h2{font-size:28px}
 .card span{font-size:46px}.card b{font-size:22px}
 #bille{position:fixed;inset:0;overflow:hidden;touch-action:none}
 #bcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#huit{position:fixed;inset:0;display:flex;flex-direction:column;background:#0d2f44}#hback{position:absolute;top:10px;left:10px;z-index:3}#hmain{flex:1;overflow-y:auto;padding:54px 14px 90px;-webkit-overflow-scrolling:touch}#htop{display:flex;gap:6px;justify-content:space-between;font-size:14px}#htop b{background:#0a2433;border-radius:14px;padding:6px 10px}#htide{margin-top:8px;border-radius:12px;padding:8px 12px;font:600 14px system-ui,sans-serif}#htide.lo{background:#d8c48f;color:#3b2f14}#htide.hi{background:#2f86ab;color:#fff}#hcons{margin-top:8px;background:#163f57;border-radius:12px;padding:8px 12px;font-size:14px;color:#ffe7a3}#huit h3{margin:16px 0 6px;font-size:16px}#hestran{position:relative;height:190px;border-radius:16px;overflow:hidden}#hestran.lo{background:#d8c48f}#hestran.hi{background:#3c93b8}#hestran p{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#fff;font-size:14px}#hestran.lo p{color:#5c4a1f}.hw{position:absolute;font-size:26px;transform:translate(-50%,-50%);padding:6px;cursor:pointer}.hnote{display:block;color:#9db4d8;font-size:13px;margin:6px 0}.hwarn{display:block;color:#ffb07a;font-size:12px}.hrow{display:flex;align-items:center;gap:10px;background:#163f57;border-radius:12px;padding:10px 12px;margin-bottom:6px;font-size:14px}.hrow span{flex:1}.hbar{height:7px;background:#0a2433;border-radius:4px;margin-top:5px;overflow:hidden}.hbar i{display:block;height:100%;border-radius:4px}#huit button:not(.back){font:600 14px system-ui,sans-serif;border:0;border-radius:12px;padding:9px 12px;background:#3FB26B;color:#fff}#huit button.off{background:#3a5568;color:#9db4d8}.hcard{display:grid;gap:4px;background:#163f57;border-radius:14px;padding:12px;margin-bottom:8px}.hcard small{color:#9db4d8}.hcard em{color:#ff8a80;font-size:13px}.hprix{color:#F2C230;font-weight:700}#hreset{margin-top:20px;width:100%;background:#3a5568!important}#htabs{position:fixed;left:0;right:0;bottom:0;display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#0a2433}#htabs button{flex:1;background:#163f57}#htabs button.sel{background:#378ADD}#hfx{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#fff;color:#0d2f44;font:600 14px system-ui,sans-serif;border-radius:14px;padding:8px 14px;white-space:nowrap;box-shadow:0 4px 14px #0006}
 #myth{position:fixed;inset:0;overflow:hidden;touch-action:none;background:#0B1530}#mcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#mback{position:absolute;top:10px;left:10px;z-index:3}
 #bback{position:absolute;top:10px;left:10px;z-index:3}
 .bpanel{position:absolute;left:12px;right:12px;bottom:12px;max-width:420px;margin:auto;max-height:calc(100% - 64px);overflow:auto;background:#0d1b2ae8;border:2px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:10px;text-align:center;z-index:2}
@@ -127,6 +128,7 @@ h2{font-size:28px}
 <button class="card" id="go-bille"><span>⚪</span><b>La bille</b><small>Course à deux, au joystick</small></button>
 <button class="card" id="go-voile"><span>⛵</span><b>La course de l'incroyable</b><small>Régate à la voile, seul ou en ligne</small></button>
 <button class="card" id="go-myth"><span>🧪</span><b>Mythics</b><small>Tirez sur les fioles qui tombent du ciel</small></button>
+<button class="card" id="go-huit"><span>🦪</span><b>L’ostréiculteur</b><small>Élevez vos huîtres sur le Bassin, tranquillement</small></button>
 <button class="card" id="go-regl"><span>🎛️</span><b>L'atelier des réglages</b><small>Apprenez à régler un voilier, avec une caméra par réglage</small></button>
 </section>
 <section id="bille" hidden>
@@ -151,6 +153,7 @@ h2{font-size:28px}
 <div id="bend" class="bpanel" hidden><h2 id="bresult"></h2><p id="btime"></p><button id="bagain" class="go">Rejouer</button></div>
 </section>
 <section id="myth" hidden><canvas id="mcv" aria-label="Mythics"></canvas><button id="mback" class="back" aria-label="Retour">‹ Retour</button></section>
+<section id="huit" hidden><div id="hmain"></div><button id="hback" class="back" aria-label="Retour">‹ Retour</button></section>
 <section id="regl" hidden>
 <canvas id="rsc" aria-label="Le bateau vu de dessus"></canvas>
 <button id="rback" class="back" aria-label="Retour">‹ Retour</button><button id="rvent" class="back" aria-label="Force du vent">🌬️ <span id="rventv">Auto</span></button>
@@ -334,7 +337,7 @@ function makeLevel(n){
 }
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
-const VERSION=44,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=45,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
@@ -682,18 +685,19 @@ start();
 let last=performance.now();
 (function loop(now){try{if(!$('tubes').hidden)pruneEmpty();}catch(e){}
 const dt=Math.min(.05,Math.max(0,(now-last)/1000));last=now;if(!$('tubes').hidden){step(dt);draw(now);}requestAnimationFrame(loop);})(last);
-function show(id){for(const s of ['home','tubes','bille','voile','regl','myth'])$(s).hidden=s!==id;}
+function show(id){for(const s of ['home','tubes','bille','voile','regl','myth','huit'])$(s).hidden=s!==id;}
 $('go-tubes').onclick=()=>{show('tubes');status();};
 $('go-bille').onclick=()=>{show('bille');Bille.open();};
 $('go-voile').onclick=()=>{show('voile');Voile.open();};
 $('vback').onclick=()=>{if(Voile.back())show('home');};
+$('go-huit').onclick=()=>{show('huit');Huitres.open();};$('hback').onclick=()=>{if(Huitres.back())show('home');};
 $('go-myth').onclick=()=>{show('myth');Mythics.open();};$('mback').onclick=()=>{if(Mythics.back())show('home');};
 $('go-regl').onclick=()=>{show('regl');Reglage.open();};
 $('rback').onclick=()=>{if(Reglage.back())show('home');};
 $('tback').onclick=()=>{if(broken)start();show('home');};
 $('bback').onclick=()=>{if(Bille.back())show('home');};
 // bouton « retour » du téléphone ; renvoie false sur l'accueil
-window.goBack=()=>{if(!$('menu').hidden){$('menu').hidden=true;return true;}if(!$('tubes').hidden){$('tback').click();return true;}if(!$('bille').hidden){$('bback').click();return true;}if(!$('voile').hidden){$('vback').click();return true;}if(!$('myth').hidden){$('mback').click();return true;}if(!$('regl').hidden){if(!$('rset').hidden){$('rset').hidden=true;return true;}$('rback').click();return true;}return false;};
+window.goBack=()=>{if(!$('menu').hidden){$('menu').hidden=true;return true;}if(!$('tubes').hidden){$('tback').click();return true;}if(!$('bille').hidden){$('bback').click();return true;}if(!$('voile').hidden){$('vback').click();return true;}if(!$('myth').hidden){$('mback').click();return true;}if(!$('huit').hidden){$('hback').click();return true;}if(!$('regl').hidden){if(!$('rset').hidden){$('rset').hidden=true;return true;}$('rback').click();return true;}return false;};
 //BILLE
 /* La bille : course de billes pilotées en penchant le téléphone, seul ou à deux */
 const Bille=(()=>{
@@ -1831,6 +1835,107 @@ addEventListener('resize',()=>{if(run)size();});
 return{debug:{step,draw,tap,st:()=>({score,round,phase,idx,order,timeLeft,alive:flasks.filter(f=>f.alive).length,cur:flasks.filter(f=>f.alive&&f.c===order[idx]).map(f=>[f.x,f.y])})},open(){run=true;reset();last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);},back(){run=false;cancelAnimationFrame(raf);return true;}};
 })();
 //FIN-MYTHICS
+//HUITRES
+const Huitres=(()=>{
+const root=$('hmain'),DAY=240,TIDE=120,LOW=.42,KEY='huitres-save';
+const SAIS=['Été','Automne','Hiver','Printemps'],SICO=['☀️','🍂','❄️','🌱'],JOURS=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+const MARCHES=[{id:'teste',nom:'Marché de La Teste',jours:[1,2,3,4,5,6],prix:[6,6,8,6]},{id:'arca',nom:'Marché d’Arcachon',jours:[2,5,6],prix:[9,7,9,7]}];
+const SHOP=[
+ {id:'coll',nom:'Lot de 10 collecteurs',ico:'🧱',prix:30,txt:'Des tuiles où les bébés huîtres s’accrochent, à poser en été.',multi:true},
+ {id:'poche',nom:'Poche à huîtres',ico:'🧺',prix:8,txt:'Contient 100 petites huîtres, posée sur une table.',multi:true},
+ {id:'table',nom:'Table ostréicole',ico:'🪵',prix:50,txt:'4 places de poches en plus dans ton parc.',multi:true,max:5},
+ {id:'bateau',nom:'Bateau ostréicole d’occasion',ico:'🚤',prix:300,txt:'Récolte tes poches à toute heure, ramasse 3 huîtres sauvages d’un coup.'},
+ {id:'aide',nom:'Embaucher un aide',ico:'🧑‍🔧',prix:400,txt:'À chaque marée basse, il ramasse les huîtres sauvages et retourne les poches.',need:'bateau'},
+ {id:'cabane',nom:'Cabane ostréicole',ico:'🛖',prix:800,txt:'Tu tries et affines tes huîtres : +2 € la douzaine.',need:'aide'}];
+let S,tab='parc',run=false,timer=0,lastSave=0,fx=[],resetArm=0;
+function fresh(){return{G:250,argent:20,stock:0,naissain:0,collStock:0,coll:[],poches:[],pochesLibres:1,tables:1,wild:[],tideN:-1,own:{},ventes:0,lastReal:Date.now()};}
+function load(){try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){S=null;}if(!S||typeof S.G!=='number')S=fresh();}
+function save(){S.lastReal=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const day=()=>Math.floor(S.G/DAY),saison=()=>Math.floor(day()/2)%4,jour=()=>day()%7;
+const tph=()=>(S.G%TIDE)/TIDE,basse=()=>tph()<LOW;
+const tideLeft=()=>Math.ceil(basse()?(LOW-tph())*TIDE:(1-tph())*TIDE);
+const places=()=>S.tables*4;
+function regen(){S.wild=[];const cells=[];for(let r=0;r<4;r++)for(let c=0;c<6;c++)cells.push([c,r]);for(let i=cells.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]];}
+  const n=12+Math.floor(Math.random()*7);for(let i=0;i<n;i++){const[c,r]=cells[i];S.wild.push([9+c*16.4+(Math.random()-.5)*7,14+r*24+(Math.random()-.5)*8]);}}
+function adv(dt){
+  while(dt>0){const d=Math.min(dt,5);dt-=d;S.G+=d;
+    const tn=Math.floor(S.G/TIDE);
+    if(tn!==S.tideN){S.tideN=tn;regen();
+      if(S.own.aide){const k=Math.round(S.wild.length*.7);S.stock+=k;S.wild.splice(0,k);for(const p of S.poches)p.flip=S.G+DAY;}}
+    for(const c of S.coll)c.p=Math.min(1,c.p+d/(2*DAY));
+    for(const p of S.poches){const r=S.G>p.flip?.5:1;p.p=Math.min(1,p.p+d*r/(4*DAY));}}}
+function flash(m){fx.push({m,t:2.2});}
+function act(a,i){
+  const was=JSON.stringify([S.argent,S.stock]);
+  if(a==='wild'){if(!basse()||i>=S.wild.length)return;const n=S.own.bateau?3:1;S.wild.splice(i,1);S.stock+=n;save();render();return;}
+  if(a==='poser'){if(saison()!==0)return flash('Les bébés huîtres arrivent seulement en été.');if(!S.collStock)return;S.collStock--;S.coll.push({p:0});flash('Collecteurs posés dans l’eau 🌊');}
+  if(a==='detacher'){const c=S.coll[i];if(!c||c.p<1)return;S.coll.splice(i,1);S.naissain+=300;S.collStock++;flash('+300 bébés huîtres !');}
+  if(a==='enpoche'){if(S.naissain<100)return flash('Il faut 100 bébés huîtres pour une poche.');if(!S.pochesLibres)return flash('Achète une poche au magasin.');if(S.poches.length>=places())return flash('Plus de place sur tes tables : achète une table.');
+    S.naissain-=100;S.pochesLibres--;S.poches.push({p:0,flip:S.G+DAY});flash('Poche posée sur la table 🧺');}
+  if(a==='flip'){const p=S.poches[i];if(p){p.flip=S.G+DAY;flash('Poche retournée 🔄');}}
+  if(a==='recolte'){const p=S.poches[i];if(!p||p.p<1)return;if(!basse()&&!S.own.bateau)return flash('La mer est haute : attends la marée basse.');S.poches.splice(i,1);S.pochesLibres++;S.stock+=100;flash('+100 huîtres récoltées 🦪');}
+  if(a==='vendre'){const m=MARCHES[i];if(!m.jours.includes(jour()))return flash('Ce marché est fermé aujourd’hui.');const dz=Math.floor(S.stock/12);if(!dz)return flash('Il faut au moins 12 huîtres pour une douzaine.');
+    const pr=prix(m);S.stock-=dz*12;S.argent+=dz*pr;S.ventes+=dz;flash('+'+dz*pr+' € ('+dz+' douzaine'+(dz>1?'s':'')+')');}
+  if(a==='acheter'){const it=SHOP[i];if(!dispo(it))return;if(S.argent<it.prix)return flash('Pas encore assez d’argent.');S.argent-=it.prix;
+    if(it.id==='coll')S.collStock++;else if(it.id==='poche')S.pochesLibres++;else if(it.id==='table')S.tables++;else S.own[it.id]=1;flash(it.ico+' '+it.nom+' : acheté !');}
+  if(a==='tab'){tab=['parc','marche','magasin'][i];}
+  if(a==='reset'){if(resetArm>Date.now()){S=fresh();regen();S.tideN=Math.floor(S.G/TIDE);resetArm=0;flash('Nouvelle partie');}else{resetArm=Date.now()+3000;}}
+  save();render();}
+const prix=m=>m.prix[saison()]+(S.own.cabane?2:0);
+const dispo=it=>(!it.need||S.own[it.need])&&(it.multi?!(it.max&&S.tables>=it.max):!S.own[it.id]);
+function conseil(){
+  if(!S.collStock&&!S.coll.length&&!S.naissain&&!S.poches.length)return S.argent>=30?'Achète un lot de collecteurs au magasin 🧱':'Ramasse les huîtres sauvages à marée basse, puis vends-les au marché. Objectif : 30 € pour tes premiers collecteurs.';
+  if(S.collStock&&!S.coll.length&&!S.naissain&&!S.poches.length)return saison()===0?'C’est l’été : pose tes collecteurs dans l’eau !':'Les bébés huîtres arrivent en été. En attendant, continue de ramasser et de vendre.';
+  if(S.coll.length&&!S.naissain&&!S.poches.length)return'Le naissain s’accroche à tes collecteurs… patience 🌊';
+  if(S.naissain>=100&&!S.pochesLibres)return'Achète des poches pour y mettre tes bébés huîtres 🧺';
+  if(S.naissain>=100)return'Mets tes bébés huîtres en poche.';
+  if(S.poches.some(p=>S.G>p.flip))return'Une poche a besoin d’être retournée 🔄';
+  if(!S.own.bateau)return'Tes huîtres grandissent. Prochain grand achat : le bateau (300 €) 🚤';
+  if(!S.own.aide)return'Prochain grand achat : un aide (400 €) 🧑‍🔧';
+  return'Ton élevage tourne bien. Agrandis tes tables et pose plus de collecteurs l’été !';}
+const bar=(p,c)=>'<div class="hbar"><i style="width:'+Math.round(p*100)+'%;background:'+(c||'#3FB26B')+'"></i></div>';
+const stade=p=>p>=1?'Prêtes à vendre':p>=.6?'Moyennes':p>=.25?'Petites':'Bébés';
+function render(light){
+  if(!run)return;
+  const lo=basse(),t=tideLeft(),mm=t<60?t+' s':Math.floor(t/60)+' min '+String(t%60).padStart(2,'0');
+  let h='<div id="htop"><b>💶 '+S.argent+' €</b><b>🦪 '+S.stock+'</b><b>'+SICO[saison()]+' '+SAIS[saison()]+' · '+JOURS[jour()]+'</b></div>'+
+    '<div id="htide" class="'+(lo?'lo':'hi')+'">'+(lo?'🏖️ Marée basse · la mer remonte dans '+mm:'🌊 Marée haute · basse dans '+mm)+'</div>'+
+    '<div id="hcons">💡 '+conseil()+'</div>';
+  if(tab==='parc'){
+    h+='<h3>Les parcs</h3><div id="hestran" class="'+(lo?'lo':'hi')+'">'+(lo?S.wild.map((w,i)=>'<span class="hw" data-a="wild" data-i="'+i+'" style="left:'+w[0]+'%;top:'+w[1]+'%">🦪</span>').join('')+(S.wild.length?'':'<p>Tu as tout ramassé. Reviens à la prochaine marée basse.</p>'):'<p>La mer recouvre les parcs.<br>Tu peux vendre, acheter ou retourner tes poches.</p>')+'</div>';
+    if(lo&&S.wild.length)h+='<small class="hnote">Touche les huîtres sauvages pour les ramasser.</small>';
+    if(S.collStock||S.coll.length){h+='<h3>Collecteurs 🧱</h3>';
+      S.coll.forEach((c,i)=>{h+='<div class="hrow"><span>Collecteurs · '+(c.p>=1?'naissain prêt !':Math.round(c.p*100)+' %')+bar(c.p,'#F2C230')+'</span>'+(c.p>=1?'<button data-a="detacher" data-i="'+i+'">Détacher</button>':'')+'</div>';});
+      if(S.collStock)h+='<div class="hrow"><span>'+S.collStock+' lot'+(S.collStock>1?'s':'')+' en réserve</span><button data-a="poser"'+(saison()?' class="off"':'')+'>Poser</button></div>';}
+    if(S.naissain||S.poches.length||S.pochesLibres>1){h+='<h3>Tables · '+S.poches.length+' / '+places()+' poches</h3>';
+      h+='<div class="hrow"><span>🐣 Bébés huîtres : '+S.naissain+'<br><small>Poches vides : '+S.pochesLibres+'</small></span><button data-a="enpoche"'+(S.naissain<100||!S.pochesLibres?' class="off"':'')+'>Mettre en poche</button></div>';
+      S.poches.forEach((p,i)=>{const due=S.G>p.flip;h+='<div class="hrow"><span>🧺 '+stade(p.p)+(p.p<1?' · '+Math.round(p.p*100)+' %':'')+bar(p.p)+(due&&p.p<1?'<small class="hwarn">À retourner : elle pousse moins vite</small>':'')+'</span>'+
+        (p.p>=1?'<button data-a="recolte" data-i="'+i+'"'+(!lo&&!S.own.bateau?' class="off"':'')+'>Récolter</button>':'<button data-a="flip" data-i="'+i+'"'+(due?'':' class="off"')+'>🔄</button>')+'</div>';});}
+  }else if(tab==='marche'){
+    h+='<h3>Vendre ta récolte</h3><p class="hnote">Tu as '+S.stock+' huîtres, soit '+Math.floor(S.stock/12)+' douzaine'+(S.stock>=24?'s':'')+'.</p>';
+    MARCHES.forEach((m,i)=>{const op=m.jours.includes(jour());h+='<div class="hcard"><b>'+m.nom+'</b><span class="hprix">'+prix(m)+' € la douzaine</span><small>Ouvert : '+m.jours.map(j=>JOURS[j]).join(', ')+'</small>'+
+      (op?'<button data-a="vendre" data-i="'+i+'"'+(S.stock<12?' class="off"':'')+'>Vendre tout</button>':'<em>Fermé aujourd’hui</em>')+'</div>';});
+    h+='<p class="hnote">Les prix changent avec les saisons : Arcachon paie mieux l’été (touristes), et tout le monde veut des huîtres l’hiver.</p>';
+  }else{
+    h+='<h3>Magasin</h3>';SHOP.forEach((it,i)=>{if(!dispo(it))return;h+='<div class="hcard"><b>'+it.ico+' '+it.nom+'</b><small>'+it.txt+'</small>'+
+      (it.id==='coll'&&S.collStock?'<small>En réserve : '+S.collStock+'</small>':it.id==='poche'?'<small>Poches vides : '+S.pochesLibres+'</small>':it.id==='table'?'<small>Tables : '+S.tables+'</small>':'')+
+      '<button data-a="acheter" data-i="'+i+'"'+(S.argent<it.prix?' class="off"':'')+'>'+it.prix+' €</button></div>';});
+    h+='<button id="hreset" data-a="reset">'+(resetArm>Date.now()?'Sûr ? Touche encore pour effacer':'Recommencer une partie')+'</button>';
+  }
+  h+='<nav id="htabs">'+['🏝️ Parcs','🏪 Marché','🛒 Magasin'].map((n,i)=>'<button data-a="tab" data-i="'+i+'" class="'+(['parc','marche','magasin'][i]===tab?'sel':'')+'">'+n+'</button>').join('')+'</nav>';
+  if(fx.length)h+='<div id="hfx">'+fx[fx.length-1].m+'</div>';
+  if(light){const top=root.querySelector('#htop');if(top){top.outerHTML=h.match(/<div id="htop">.*?<\/div>/)[0];return;}}
+  const sc=root.scrollTop;root.innerHTML=h;root.scrollTop=sc;}
+let sig='';
+function tick(){if(!run)return;const now=Date.now(),dt=Math.min(43200,(now-S.lastReal)/1000);S.lastReal=now;adv(dt);
+  for(const f of fx)f.t-=.5;fx=fx.filter(f=>f.t>0);
+  if(now-lastSave>5000){save();lastSave=now;}render();}
+root.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();act(b.dataset.a,+b.dataset.i||0);});
+return{debug:{adv,act,get S(){return S;},set S(v){S=v;},render},
+  open(){load();run=true;const dt=Math.min(43200,(Date.now()-S.lastReal)/1000);S.lastReal=Date.now();if(S.tideN<0){S.tideN=Math.floor(S.G/TIDE);regen();}adv(dt);tab='parc';render();clearInterval(timer);timer=setInterval(tick,500);},
+  back(){if(run)save();run=false;clearInterval(timer);return true;}};
+})();
+//FIN-HUITRES
 //REGLAGE
 /* L'atelier des réglages : apprendre à régler un voilier (vent et objectif imposés, une caméra par réglage) */
 const Reglage=(()=>{
