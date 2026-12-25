@@ -337,7 +337,7 @@ function makeLevel(n){
 }
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
-const VERSION=46,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=47,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
@@ -1848,7 +1848,7 @@ const SHOP=[
  {id:'aide',nom:'Embaucher un aide',ico:'🧑‍🔧',prix:300,txt:'À chaque marée basse, il ramasse les huîtres sauvages et retourne les poches.',need:'bateau'},
  {id:'cabane',nom:'Cabane ostréicole',ico:'🛖',prix:600,txt:'Tu tries et affines tes huîtres : +2 € la douzaine.',need:'aide'}];
 let S,tab='parc',run=false,timer=0,lastSave=0,fx=[],resetArm=0;
-function fresh(){return{G:250,argent:20,stock:0,naissain:0,collStock:0,coll:[],poches:[],pochesLibres:1,tables:1,wild:[],tideN:-1,own:{},ventes:0,lastReal:Date.now()};}
+function fresh(){return{G:965,argent:20,stock:0,naissain:0,collStock:0,coll:[],poches:[],pochesLibres:1,tables:1,wild:[],tideN:-1,own:{},ventes:0,lastReal:Date.now()};}
 function load(){try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){S=null;}if(!S||typeof S.G!=='number')S=fresh();}
 function save(){S.lastReal=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 const day=()=>Math.floor(S.G/DAY),saison=()=>day()%4,jour=()=>day()%7;
@@ -1897,10 +1897,22 @@ function drawParc(){
   if(PIN.complete){const w=(S.own.bateau?150:0);if(w)gx.drawImage(PIN,CW-w-10,CH*HY-34+(water>.5?CH*.25:0),w,w*150/360);}
   if(!lo&&water>.6){gx.fillStyle='rgba(8,36,51,.6)';gx.fillRect(0,CH/2-30,CW,60);gx.fillStyle='#fff';gx.font='600 14px system-ui,sans-serif';gx.textAlign='center';gx.fillText('La mer recouvre les parcs.',CW/2,CH/2-4);gx.font='13px system-ui,sans-serif';gx.fillText('Vends, achète ou retourne tes poches.',CW/2,CH/2+16);}
   else if(lo&&!S.wild.length){gx.fillStyle='rgba(8,36,51,.55)';gx.fillRect(0,CH-44,CW,34);gx.fillStyle='#fff';gx.font='600 13px system-ui,sans-serif';gx.textAlign='center';gx.fillText('Tout est ramassé. Reviens à la prochaine marée basse.',CW/2,CH-22);}
+  drawRake();
   raf=run&&tab==='parc'?requestAnimationFrame(drawParc):0;}
-cv.addEventListener('pointerdown',e=>{if(!basse())return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let bi=-1,bd=1e9;
-  S.wild.forEach((w,i)=>{if(w.sx==null)return;const d=Math.hypot(w.sx-x,w.sy-y);if(d<w.sr*1.4+8&&d<bd){bd=d;bi=i;}});
-  if(bi>=0){e.preventDefault();e.stopPropagation();act('wild',bi);}});
+let rake=null,trail=[],dragging=false;
+function grab(x,y){if(!basse())return;let got=0;for(let i=S.wild.length-1;i>=0;i--){const w=S.wild[i];if(w.sx==null)continue;if(Math.hypot(w.sx-x,w.sy-y)<w.sr+22){S.wild.splice(i,1);got+=S.own.bateau?3:1;}}
+  if(got){S.stock+=got;fx.push({m:'+'+got+' 🦪',t:1});render(true);}}
+function rpos(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];}
+cv.addEventListener('pointerdown',e=>{if(!basse())return;e.preventDefault();e.stopPropagation();dragging=true;try{cv.setPointerCapture(e.pointerId);}catch(_){}rake=rpos(e);trail=[rake.slice()];grab(...rake);});
+cv.addEventListener('pointermove',e=>{if(!dragging)return;e.preventDefault();const p=rpos(e),[x0,y0]=rake;const n=Math.ceil(Math.hypot(p[0]-x0,p[1]-y0)/8);for(let k=1;k<=n;k++)grab(x0+(p[0]-x0)*k/n,y0+(p[1]-y0)*k/n);rake=p;trail.push(p.slice());if(trail.length>14)trail.shift();});
+const rup=()=>{if(dragging){dragging=false;rake=null;save();render();}};cv.addEventListener('pointerup',rup);cv.addEventListener('pointercancel',rup);
+function drawRake(){
+  if(trail.length>1){gx.strokeStyle='rgba(255,255,255,.35)';gx.lineCap='round';gx.lineWidth=18;gx.beginPath();trail.forEach((p,i)=>i?gx.lineTo(p[0],p[1]):gx.moveTo(p[0],p[1]));gx.stroke();}
+  if(!dragging||!rake){if(trail.length)trail.shift();return;}
+  const[x,y]=rake;gx.save();gx.translate(x,y);
+  gx.strokeStyle='#7a5a3a';gx.lineWidth=5;gx.lineCap='round';gx.beginPath();gx.moveTo(0,-4);gx.lineTo(26,-56);gx.stroke();
+  gx.fillStyle='#5b6470';gx.fillRect(-22,-8,44,7);for(let k=0;k<6;k++)gx.fillRect(-21+k*8,-2,3,9);
+  gx.fillStyle='#8a93a0';gx.fillRect(-22,-8,44,2.5);gx.restore();}
 function adv(dt){
   while(dt>0){const d=Math.min(dt,5);dt-=d;S.G+=d;
     const tn=Math.floor(S.G/TIDE);
@@ -1928,7 +1940,7 @@ function act(a,i){
 const prix=m=>m.prix[saison()]+(S.own.cabane?2:0);
 const dispo=it=>(!it.need||S.own[it.need])&&(it.multi?!(it.max&&S.tables>=it.max):!S.own[it.id]);
 function conseil(){
-  if(!S.collStock&&!S.coll.length&&!S.naissain&&!S.poches.length)return S.argent>=20?'Achète un lot de collecteurs au magasin 🧱':'Ramasse les huîtres sauvages à marée basse, puis vends-les au marché. Objectif : 20 € pour tes premiers collecteurs.';
+  if(!S.collStock&&!S.coll.length&&!S.naissain&&!S.poches.length)return S.argent>=20?'Achète un lot de collecteurs au magasin 🧱':'Glisse ton râteau sur les huîtres sauvages à marée basse, puis vends-les au marché. Objectif : 20 € pour tes premiers collecteurs.';
   if(S.collStock&&!S.coll.length&&!S.naissain&&!S.poches.length)return saison()%3===0?'C’est la saison : pose tes collecteurs dans l’eau !':'Les bébés huîtres arrivent au printemps et en été. En attendant, ramasse et vends.';
   if(S.coll.length&&!S.naissain&&!S.poches.length)return'Le naissain s’accroche à tes collecteurs… patience 🌊';
   if(S.naissain>=100&&!S.pochesLibres)return'Achète des poches pour y mettre tes bébés huîtres 🧺';
@@ -1940,14 +1952,14 @@ function conseil(){
 const bar=(p,c)=>'<div class="hbar"><i style="width:'+Math.round(p*100)+'%;background:'+(c||'#3FB26B')+'"></i></div>';
 const stade=p=>p>=1?'Prêtes à vendre':p>=.6?'Moyennes':p>=.25?'Petites':'Bébés';
 function render(light){
-  if(!run)return;
+  if(!run)return;if(dragging)light=true;
   const lo=basse(),t=tideLeft(),mm=t<60?t+' s':Math.floor(t/60)+' min '+String(t%60).padStart(2,'0');
   let h='<div id="htop"><b>💶 '+S.argent+' €</b><b>🦪 '+S.stock+'</b><b>'+SICO[saison()]+' '+SAIS[saison()]+' · '+JOURS[jour()]+'</b></div>'+
     '<div id="htide" class="'+(lo?'lo':'hi')+'">'+(lo?'🏖️ Marée basse · la mer remonte dans '+mm:'🌊 Marée haute · basse dans '+mm)+'</div>'+
     '<div id="hcons">💡 '+conseil()+'</div>';
   if(tab==='parc'){
     h+='<h3>Les parcs</h3><div id="hestran"></div>';
-    if(lo&&S.wild.length)h+='<small class="hnote">Touche les huîtres sauvages pour les ramasser.</small>';
+    if(lo&&S.wild.length)h+='<small class="hnote">Pose le doigt et glisse sur les huîtres pour les ramasser avec le râteau.</small>';
     if(S.collStock||S.coll.length){h+='<h3>Collecteurs 🧱</h3>';
       S.coll.forEach((c,i)=>{h+='<div class="hrow"><span>Collecteurs · '+(c.p>=1?'naissain prêt !':Math.round(c.p*100)+' %')+bar(c.p,'#F2C230')+'</span>'+(c.p>=1?'<button data-a="detacher" data-i="'+i+'">Détacher</button>':'')+'</div>';});
       if(S.collStock)h+='<div class="hrow"><span>'+S.collStock+' lot'+(S.collStock>1?'s':'')+' en réserve</span><button data-a="poser"'+(saison()%3?' class="off"':'')+'>Poser</button></div>';}
