@@ -337,7 +337,7 @@ function makeLevel(n){
 }
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
-const VERSION=54,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=55,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
@@ -1878,7 +1878,7 @@ function save(){S.lastReal=Date.now();try{localStorage.setItem(KEY,JSON.stringif
 const day=()=>Math.floor(S.G/DAY),saison=()=>day()%4,jour=()=>day()%7;
 const tph=()=>(S.G%TIDE)/TIDE,basse=()=>tph()<LOW;
 const tideLeft=()=>Math.ceil(basse()?(LOW-tph())*TIDE:(1-tph())*TIDE);
-const places=()=>S.tables*4,used=()=>S.lots.reduce((a,l)=>a+l.n,0),maxTables=()=>S.sites.length*10;
+const places=()=>S.tables*4,used=()=>S.lots.reduce((a,l)=>a+l.n,0),maxTables=()=>S.sites.length*20;
 const capPret=()=>nb('stock')?nb('stock')*1000:24,capDess=()=>nb('bac')*100+(has('tapis')?400:0),cleanRate=()=>(S.conge?0:S.staff.cab)+nb('laveuse')*8*(has('calib')?2:1),nDess=()=>S.dessal.reduce((a,b)=>a+b.n,0);
 function charges(){const c=[];const red=S.sites.reduce((a,i)=>a+SITES[i].red,0);if(red)c.push(['Redevances des parcs',red]);if(S.tables>4)c.push(['Entretien des tables',S.tables-4]);
   const cb=S.bat.reduce((a,b)=>a+(BAT[b.t].ch||0),0);if(cb)c.push(['Bâtiments du port',cb]);if(S.own.bateau)c.push(['Pinasse',10]);
@@ -2053,7 +2053,7 @@ function vignettes(){const sc=new T3.Scene();sc.add(new T3.HemisphereLight(lin('
 const ico=t=>'<i class="i3 i-'+t+'"></i>';
 // ----- mise à jour du port -----
 let bornes={};
-function syncPort(){const nT=Math.max(0,Math.min(10,S.tables-S.sites.indexOf(site)*10)),occ=Math.max(0,used()-S.sites.indexOf(site)*40);const pr=S.lots.some(l=>l.p>=1);
+function syncPort(){const nT=Math.max(0,Math.min(20,S.tables-S.sites.indexOf(site)*20)),occ=Math.max(0,used()-S.sites.indexOf(site)*80);const pr=S.lots.some(l=>l.p>=1);
   const sg=[site,S.bat.map((b,n)=>b.s===site&&n!==moving?b.t+b.i+','+b.j:'').join(';'),nT,Math.ceil(occ),pr,nStaff(),Math.round(attrait()/8)].join('|');if(sg===sigP)return;const prem=sigP===''||sigP.split('|')[0]!==String(site);sigP=sg;
   while(grpP.children.length)grpP.remove(grpP.children[0]);while(grpA.children.length)grpA.remove(grpA.children[0]);fum.forEach(f=>f.visible=false);
   const nv={},now=performance.now();
@@ -2175,12 +2175,12 @@ const BAT={
  stock:{nom:'Bac de stockage',ico:'🧊',cat:0,prix:400,ch:5,need:'bac',txt:'+1 000 huîtres prêtes à vendre en réserve.',flat:'#dfeef3',w:['#8fa1aa','#a9b9c0'],h:14},
  laveuse:{nom:'Laveuse',ico:'🌀',cat:0,prix:900,ch:15,need:'stock',txt:'Nettoie toute seule 1 900 huîtres par jour.',w:['#e6dcc3','#cfc4aa'],r:['#2f5d7c','#264d68'],h:24,rh:10},
  tapis:{nom:'Tapis roulant',ico:'➡️',cat:0,prix:1500,ch:10,max:1,need:'laveuse',txt:'Envoie tout seul les huîtres propres au dessalage, +400 places.',flat:'#3a3f46',w:['#2a2e33','#3a3f46'],h:6},
- calib:{nom:'Calibreuse',ico:'⚖️',cat:0,prix:2500,ch:20,max:1,need:'tapis',txt:'+2 € la douzaine et les laveuses vont 2 fois plus vite.',flat:'#F2C230',w:['#b8932a','#d2a832'],h:18},
+ calib:{nom:'Calibreuse',ico:'⚖️',cat:0,prix:2500,ch:20,max:1,need:'tapis',txt:'+2,40 € la douzaine et les laveuses vont 2 fois plus vite.',flat:'#F2C230',w:['#b8932a','#d2a832'],h:18},
  maison:{nom:'Maison des ouvriers',ico:'🏠',cat:0,prix:500,ch:10,txt:'Loge 4 employés de plus.',w:['#3e6b8a','#345b75'],r:['#7a4a2e','#5b3a26'],h:22,rh:12},
  ponton:{nom:'Ponton',ico:'⚓',cat:0,prix:150,ch:2,max:1,plage:1,txt:'Pour amarrer la pinasse. Se pose sur la plage.',flat:'#9c7a52',w:['#7a5a3a','#8a6a46'],h:5},
- degust:{nom:'Stand de dégustation',ico:'🍽️',cat:1,prix:1200,ch:15,dem:15,px:14,txt:'Vend 15 douzaines par jour à 14 €.',w:['#f1ead8','#ddd3bd'],r:['#E24B4A','#c23a39'],h:18,rh:12},
- poisson:{nom:'Poissonnerie',ico:'🐟',cat:1,prix:2500,ch:30,dem:40,px:10,txt:'Vend 40 douzaines par jour à 10 €.',w:['#e6f0f0','#cfdede'],r:['#2BC4C4','#1fa3a3'],h:20,rh:12},
- resto:{nom:'Restaurant',ico:'🍷',cat:1,prix:6000,ch:60,dem:30,px:18,txt:'Vend 30 douzaines par jour à 18 €.',w:['#fff','#e6e0d4'],r:['#2f3a4a','#252e3b'],h:26,rh:14},
+ degust:{nom:'Stand de dégustation',ico:'🍽️',cat:1,prix:1200,ch:15,dem:15,px:14,txt:'Vend 15 douzaines par jour à 16,80 €.',w:['#f1ead8','#ddd3bd'],r:['#E24B4A','#c23a39'],h:18,rh:12},
+ poisson:{nom:'Poissonnerie',ico:'🐟',cat:1,prix:2500,ch:30,dem:40,px:10,txt:'Vend 40 douzaines par jour à 12 €.',w:['#e6f0f0','#cfdede'],r:['#2BC4C4','#1fa3a3'],h:20,rh:12},
+ resto:{nom:'Restaurant',ico:'🍷',cat:1,prix:6000,ch:60,dem:30,px:18,txt:'Vend 30 douzaines par jour à 21,60 €.',w:['#fff','#e6e0d4'],r:['#2f3a4a','#252e3b'],h:26,rh:14},
  pin:{nom:'Pin',ico:'🌲',cat:2,prix:15,att:2,deco:1,txt:'+2 d’attrait.'},
  hort:{nom:'Hortensia',ico:'💐',cat:2,prix:8,att:1,deco:1,plage:1,txt:'+1 d’attrait.'},
  banc:{nom:'Banc',ico:'🪑',cat:2,prix:30,att:2,deco:1,plage:1,txt:'+2 d’attrait.'},
@@ -2239,7 +2239,7 @@ function buildSheet(){let h='';
   return h;}
 function vendCommerces(d){if(!S.cv||S.cv.length!==S.bat.length)S.cv=S.bat.map(()=>0);let gain=0;const sm=saison()===0?1.6:1,cal=has('calib')?2:0;
   S.bat.forEach((b,n)=>{const B=BAT[b.t];if(!B.dem)return;const cap=B.dem*sm*attMul();if(S.cv[n]>=cap)return;
-    const want=Math.min(cap-S.cv[n],cap*d/DAY*2);let dz=Math.min(Math.floor(S.pret/12),Math.ceil(want));if(dz>0){S.pret-=dz*12;S.cv[n]+=dz;gain+=dz*(B.px+cal);popGain(n,dz*(B.px+cal));}});
+    const want=Math.min(cap-S.cv[n],cap*d/DAY*2);let dz=Math.min(Math.floor(S.pret/12),Math.ceil(want));if(dz>0){S.pret-=dz*12;S.cv[n]+=dz;const g=Math.round(dz*(B.px+cal)*HAUSSE);gain+=g;popGain(n,g);}});
   if(gain)addRev(gain);}
 // ---------- temps ----------
 function addRev(g){S.argent+=g;S.jr.rev+=g;}
@@ -2274,19 +2274,20 @@ function adv(dt){
     if(S.staff.vendeur&&!S.conge)vendre(-1,true);}}
 function toDess(){if(!has('bac'))return 0;const k=Math.min(S.propres,capDess()-nDess());if(k>0){S.propres-=k;S.dessal.push({n:k,t:0});}return k;}
 function flash(m){fx.push({m,t:2.2});}
-const prixM=m=>m.prix[saison()]+(has('calib')?(m.gros?1:2):0);
+const HAUSSE=1.2,px=n=>(Math.round(n*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:n%1>.001?2:0})+' €';
+const prixM=m=>(m.prix[saison()]+(has('calib')?(m.gros?1:2):0))*HAUSSE;
 const marcheOK=m=>(!m.bateau||S.own.bateau)&&m.jours.includes(jour());
 function vendre(i,auto){
   // auto : le vendeur vend au marché ouvert qui paie le mieux, puis au grossiste
   const ordre=i>=0?[i]:[0,1,2].filter(k=>marcheOK(MARCHES[k])).sort((a,b)=>prixM(MARCHES[b])-prixM(MARCHES[a]));
   let gain=0,dzT=0;
   for(const k of ordre){const m=MARCHES[k];if(!marcheOK(m))continue;const pm=prixM(m);let reste=m.dem[saison()]-S.vendu[k];
-    const L=m.gros?[['pret',pm],['propres',4],['stock',3]]:[['pret',pm],['propres',pm-2],['stock',5]];
+    const L=m.gros?[['pret',pm],['propres',4*HAUSSE],['stock',3*HAUSSE]]:[['pret',pm],['propres',pm-2*HAUSSE],['stock',5*HAUSSE]];
     for(const[key,p]of L){if(reste<=0)break;const dz=Math.min(Math.floor(S[key]/12),reste);if(dz>0){S[key]-=dz*12;gain+=dz*p;dzT+=dz;reste-=dz;S.vendu[k]+=dz;}}}
   if(auto&&S.naissain>GARDE+1000){const g2=venteNaissain(S.naissain-GARDE);if(g2)fx.push({m:'🧑‍💼 Naissain exporté : +'+g2+' €',t:1.2});}
-  if(gain){addRev(gain);S.ventes+=dzT;if(!auto)flash('+'+gain+' € ('+dzT+' douzaine'+(dzT>1?'s':'')+')');else fx.push({m:'🧑‍💼 Vendu : +'+gain+' €',t:1.2});}
+  gain=Math.round(gain);if(gain){addRev(gain);S.ventes+=dzT;if(!auto)flash('+'+gain+' € ('+dzT+' douzaine'+(dzT>1?'s':'')+')');else fx.push({m:'🧑‍💼 Vendu : +'+gain+' €',t:1.2});}
   return dzT;}
-const PN=30,GARDE=2000;
+const PN=36,GARDE=2000;
 function venteNaissain(n){n=Math.floor(Math.min(n,S.naissain)/100)*100;if(n<=0)return 0;const g=Math.round(n*PN/1000);S.naissain-=n;addRev(g);return g;}
 function act(a,i,t){
   if(a==='bsel'){if(bsel===t){bsel=null;}else{const w=peutConstruire(t);if(w){flash(w);}else{bsel=t;selB=-1;moving=-1;if(S.argent<BAT[t].prix)flash('Il te faut '+eur(BAT[t].prix)+'.');}}}
@@ -2310,7 +2311,7 @@ function act(a,i,t){
   if(a==='acheter'||a==='acheter10'){const it=SHOP[i];if(!dispo(it))return;if(it.id==='bateau'&&!has('ponton'))return flash('Construis d’abord un ponton sur la plage (onglet Port) ⚓');let q=a==='acheter10'?it.lot[1]:1;if(it.id==='table')q=Math.min(q,maxTables()-S.tables);const cost=it.prix*q;
     if(S.argent<cost)return flash('Pas assez d’argent.');S.argent-=cost;
     if(it.id==='coll')S.collStock+=q;else if(it.id==='poche')S.pochesLibres+=q;else if(it.id==='table')S.tables+=q;else if(it.id==='naiss')S.naissain+=1000*q;else S.own[it.id]=1;flash(it.ico+' '+it.nom+(q>1?' ×'+q:'')+' : acheté !');}
-  if(a==='site'){const s=SITES[i];if(S.sites.includes(i))return;if(S.argent<s.prix)return flash('Pas assez d’argent.');S.argent-=s.prix;S.sites.push(i);flash('🗺️ '+s.nom+' : nouveau parc ! +10 tables possibles');if(S.sites.length===SITES.length)flash('🏆 Tu as colonisé tout le Bassin !');}
+  if(a==='site'){const s=SITES[i];if(S.sites.includes(i))return;if(S.argent<s.prix)return flash('Pas assez d’argent.');S.argent-=s.prix;S.sites.push(i);flash('🗺️ '+s.nom+' : nouveau parc ! +20 tables possibles');if(S.sites.length===SITES.length)flash('🏆 Tu as colonisé tout le Bassin !');}
   if(a==='embauche'){const s=STAFF[i];if(s.max&&S.staff[s.id]>=s.max)return;if(nStaff()>=staffCap())return flash('Plus de place pour loger : construis une maison des ouvriers (onglet Port) 🏠');if(S.argent<s.prix)return flash('Pas assez d’argent.');S.argent-=s.prix;S.staff[s.id]++;flash(s.ico+' '+s.nom+' embauché !');}
   if(a==='licencie'){const s=STAFF[i];if(S.staff[s.id]>0){S.staff[s.id]--;flash(s.nom+' : contrat terminé.');}}
   if(a==='tab'){tab=['port','parc','cabane','marche','gestion'][i];drawer=false;selB=-1;moving=-1;bsel=null;}
@@ -2342,7 +2343,7 @@ function conseil(){
   return S.sites.length<SITES.length?'Prochain parc à conquérir : '+SITES[S.sites.length].nom+' 🗺️':'🏆 Le Bassin est à toi !';}
 function carte(){let s='<h3>🗺️ Le Bassin · '+S.sites.length+' / '+SITES.length+' parcs</h3><div class="hcard"><svg viewBox="0 0 100 100" class="hmap"><path d="M20 6 C40 2 70 4 86 12 C98 24 98 58 94 76 C88 92 66 96 46 92 C34 90 30 80 26 70 C22 58 16 40 14 26 Z" fill="#2fc3e0" stroke="#fff" stroke-width="1.6"/><path d="M34 18 C50 12 74 16 82 26 C88 44 86 62 80 72 C66 84 48 82 40 74 C32 56 28 36 34 18Z" fill="#1b9fd0" opacity=".5"/><path d="M14 26 C16 40 22 58 26 70 C30 80 32 88 30 98 L22 98 C20 82 14 62 8 40 C4 26 6 12 20 6 Z" fill="#f7dc9e" stroke="#fff" stroke-width="1"/><path d="M12 24 C15 42 20 58 23 72 L20 74 C17 60 12 44 9 30Z" fill="#7ccb4e"/><ellipse cx="58" cy="50" rx="10" ry="5.6" fill="#f7dc9e" stroke="#fff"/><ellipse cx="58" cy="49.6" rx="7.6" ry="3.8" fill="#7ccb4e"/>';
   SITES.forEach((t,i)=>{const own=S.sites.includes(i);s+='<circle cx="'+t.x+'" cy="'+t.y+'" r="'+(own?4.2:3.2)+'" fill="'+(own?'#E24B4A':'#fff')+'" stroke="#0d2f44" stroke-width="1"/><text x="'+t.x+'" y="'+(t.y+(t.y>80?-6:9))+'" font-size="5" text-anchor="middle" fill="#0d2f44" font-weight="700">'+t.c+'</text>';});
-  s+='</svg><small>🔴 tes parcs · ⚪ à conquérir. Chaque parc : 10 tables de plus.</small></div>';
+  s+='</svg><small>🔴 tes parcs · ⚪ à conquérir. Chaque parc : 20 tables de plus.</small></div>';
   SITES.forEach((t,i)=>{if(S.sites.includes(i))return;s+='<div class="hrow"><span>📍 '+t.nom+'<br><small>Redevance '+t.red+' € par jour</small></span><button data-a="site" data-i="'+i+'"'+(S.argent<t.prix?' class="off"':'')+'>'+eur(t.prix)+'</button></div>';});
   if(S.sites.length===SITES.length)s+='<p class="hnote">🏆 Tout le Bassin est à toi !</p>';return s;}
 const bar=(p,c)=>'<div class="hbar"><i style="width:'+Math.round(p*100)+'%;background:'+(c||'#3FB26B')+'"></i></div>';
@@ -2372,10 +2373,10 @@ function render(f){
       S.lots.forEach((l,i)=>{const du=S.G>l.flip;h+='<div class="hrow"><span>🧺 '+l.n+' poche'+(l.n>1?'s':'')+' · '+stade(l.p)+(l.p<1?' · '+Math.round(l.p*100)+' %':'')+bar(l.p)+(du&&l.p<1?'<small class="hwarn">À retourner</small>':'')+'</span>'+
         (l.p>=1?'<button data-a="recolte" data-i="'+i+'"'+(!lo&&!S.own.bateau?' class="off"':'')+'>Récolter</button>':'<button data-a="flip" data-i="'+i+'"'+(du?'':' class="off"')+'>🔄</button>')+'</div>';});}
   }else if(tab==='cabane'){
-    if(!S.niv){h+='<h3>🛖 Ta cabane</h3><div class="hcard"><b>🛖 Pas encore de cabane</b><small>Construis-la sur le port pour nettoyer tes huîtres : elles se vendront plus cher. Sans cabane, elles se vendent sales : 5 € la douzaine.</small><button data-a="goport">Aller au port</button></div>';}
+    if(!S.niv){h+='<h3>🛖 Ta cabane</h3><div class="hcard"><b>🛖 Pas encore de cabane</b><small>Construis-la sur le port pour nettoyer tes huîtres : elles se vendront plus cher. Sans cabane, elles se vendent sales : 6 € la douzaine.</small><button data-a="goport">Aller au port</button></div>';}
     else{const rate=cleanRate();
       h+='<h3>🛖 Nettoyage'+(rate?' · '+Math.round(rate*DAY).toLocaleString('fr-FR')+' par jour en automatique':'')+'</h3><div id="hcleanbox"></div><small class="hnote">Frotte avec le doigt pour enlever la vase et les coquillages. À nettoyer : '+S.stock+'</small>';
-      h+='<div class="hrow"><span>✨ Huîtres propres : '+S.propres+(S.niv<2?'<br><small>Elles se vendent 2 € de moins que les dessalées.</small>':'')+'</span>'+(S.niv>=2&&S.niv<5&&!S.staff.cab?'<button data-a="dess"'+(!S.propres||nDess()>=capDess()?' class="off"':'')+'>Au dessalage</button>':'')+'</div>';
+      h+='<div class="hrow"><span>✨ Huîtres propres : '+S.propres+(S.niv<2?'<br><small>Elles se vendent 2,40 € de moins que les dessalées.</small>':'')+'</span>'+(S.niv>=2&&S.niv<5&&!S.staff.cab?'<button data-a="dess"'+(!S.propres||nDess()>=capDess()?' class="off"':'')+'>Au dessalage</button>':'')+'</div>';
       if(S.niv>=2){const b=S.dessal[0];h+='<div class="hrow"><span>💧 Dessalage : '+nDess()+' / '+capDess()+(b?bar(Math.min(1,b.t/40),'#4fa7c9')+'<small>'+(b.t>=40?'Stockage plein : va vendre !':'Prêtes dans '+Math.ceil(40-b.t)+' s')+'</small>':'')+'</span></div>';}
       h+='<div class="hrow"><span>'+(S.niv>=3?'🧊 Stockage':'🪣 Seau')+' : '+S.pret+' / '+capPret()+' prêtes à vendre'+bar(S.pret/capPret())+'</span></div>';
       if(S.niv<6){const n=['cabane','bac','stock','laveuse','tapis','calib'][S.niv],B=BAT[n];h+='<div class="hcard hnext"><b>🔧 Prochain bâtiment : '+B.ico+' '+B.nom+'</b><small>'+B.txt+'</small><button data-a="goport">Construire sur le port · '+eur(B.prix)+'</button></div>';}
@@ -2384,7 +2385,7 @@ function render(f){
     h+='<h3>Vendre</h3><p class="hnote">Dessalées : '+S.pret+' · Propres : '+S.propres+' · Sales : '+S.stock+(S.staff.vendeur?'<br>🧑‍💼 Ton vendeur vend tout seul.':'')+'</p>';
     h+='<div class="hcard"><b>🐣 Export de naissain</b><span class="hprix">'+PN+' € les 1 000 bébés huîtres</span><small>Les ostréiculteurs de Bretagne et de Normandie achètent le naissain du Bassin, tous les jours.'+(S.staff.vendeur?' Ton vendeur exporte tout seul ce qui dépasse '+GARDE.toLocaleString('fr-FR')+'.':'')+'</small><small>Tu en as '+S.naissain.toLocaleString('fr-FR')+'.</small><div class="hbtns"><button data-a="naiss" data-i="0"'+(S.naissain<1000?' class="off"':'')+'>Vendre 1 000</button><button data-a="naiss" data-i="1"'+(S.naissain<100?' class="off"':'')+'>Tout vendre</button></div></div>';
     MARCHES.forEach((m,i)=>{const op=m.jours.includes(jour()),pm=prixM(m),ok=!m.bateau||S.own.bateau,rest=m.dem[saison()]-S.vendu[i];
-      h+='<div class="hcard"><b>'+m.nom+'</b><span class="hprix">'+(m.gros?'Dessalées '+pm+' € · propres 4 € · sales 3 €':'Dessalées '+pm+' € · propres '+(pm-2)+' € · sales 5 €')+'</span><small>la douzaine · '+(m.gros?'achète tout, tous les jours, mais moins cher':'achète encore '+Math.max(0,rest)+' douzaines aujourd’hui · ouvert : '+m.jours.map(j=>JOURS[j].slice(0,3)).join(', '))+'</small>'+
+      h+='<div class="hcard"><b>'+m.nom+'</b><span class="hprix">'+(m.gros?'Dessalées '+px(pm)+' · propres '+px(4*HAUSSE)+' · sales '+px(3*HAUSSE):'Dessalées '+px(pm)+' · propres '+px(pm-2*HAUSSE)+' · sales '+px(5*HAUSSE))+'</span><small>la douzaine · '+(m.gros?'achète tout, tous les jours, mais moins cher':'achète encore '+Math.max(0,rest)+' douzaines aujourd’hui · ouvert : '+m.jours.map(j=>JOURS[j].slice(0,3)).join(', '))+'</small>'+
       (!ok?'<em>Il faut la pinasse pour y aller 🚤</em>':op?'<button data-a="vendre" data-i="'+i+'"'+(rest<=0?' class="off"':'')+'>Vendre</button>':'<em>Fermé aujourd’hui</em>')+'</div>';});
   }else{
     const ch=charges(),tc=totCh();
