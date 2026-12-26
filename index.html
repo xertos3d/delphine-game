@@ -337,7 +337,7 @@ function makeLevel(n){
 }
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
-const VERSION=55,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=56,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
@@ -1858,9 +1858,9 @@ const SITES=[
  {c:'Cap Ferret',nom:'Lège-Cap-Ferret',prix:50000,red:100,x:20,y:56},
  {c:'Île aux Oiseaux',nom:'Île aux Oiseaux',prix:120000,red:150,x:58,y:50}];
 const STAFF=[
- {id:'saison',nom:'Saisonnier',ico:'🧑‍🌾',prix:30,sal:8,txt:'Ramasse toutes les huîtres sauvages à chaque marée basse.',max:1},
- {id:'ouvrier',nom:'Ouvrier ostréicole',ico:'👷',prix:200,sal:80,txt:'S’occupe de 24 poches : pose et détache les collecteurs, met en poche, retourne et récolte.'},
- {id:'cab',nom:'Employé de cabane',ico:'🧤',prix:150,sal:40,txt:'Nettoie 240 huîtres par jour et les envoie au dessalage.',niv:1},
+ {id:'saison',nom:'Saisonnier',ico:'🧑‍🌾',prix:30,sal:8,txt:'Se promène sur les parcs à marée basse et ratisse les huîtres sauvages.',max:1},
+ {id:'ouvrier',nom:'Ouvrier ostréicole',ico:'👷',prix:200,sal:80,txt:'S’occupe de 24 poches : pose et détache les collecteurs, met en poche, retourne et récolte. À marée basse, il ratisse les parcs.'},
+ {id:'cab',nom:'Employé de cabane',ico:'🧤',prix:150,sal:40,txt:'Nettoie 24 huîtres par seconde et en dessale 24 par seconde.',niv:1},
  {id:'vendeur',nom:'Vendeur',ico:'🧑‍💼',prix:100,sal:30,max:1,txt:'Vend tout seul au marché ouvert qui paie le mieux, et exporte le naissain en trop.'}];
 let S,tab='parc',run=false,timer=0,lastSave=0,fx=[],resetArm=0,drawer=false;
 function fresh(){return{G:965,argent:20,stock:0,propres:0,dessal:[],pret:0,niv:0,naissain:0,collStock:0,coll:[],lots:[],pochesLibres:1,tables:1,sites:[0],bat:[],zones:{0:[1,0,0,0]},cv:[],conge:0,staff:{saison:0,ouvrier:0,cab:0,vendeur:0},
@@ -1879,7 +1879,7 @@ const day=()=>Math.floor(S.G/DAY),saison=()=>day()%4,jour=()=>day()%7;
 const tph=()=>(S.G%TIDE)/TIDE,basse=()=>tph()<LOW;
 const tideLeft=()=>Math.ceil(basse()?(LOW-tph())*TIDE:(1-tph())*TIDE);
 const places=()=>S.tables*4,used=()=>S.lots.reduce((a,l)=>a+l.n,0),maxTables=()=>S.sites.length*20;
-const capPret=()=>nb('stock')?nb('stock')*1000:24,capDess=()=>nb('bac')*100+(has('tapis')?400:0),cleanRate=()=>(S.conge?0:S.staff.cab)+nb('laveuse')*8*(has('calib')?2:1),nDess=()=>S.dessal.reduce((a,b)=>a+b.n,0);
+const capPret=()=>nb('stock')?nb('stock')*1000:24,capDess=()=>nb('bac')*100+(has('tapis')?400:0),CAD=24,cleanRate=()=>(S.conge?0:S.staff.cab)*CAD+nb('laveuse')*CAD*(has('calib')?2:1),dessRate=()=>has('bac')?((S.conge?0:S.staff.cab)+(has('tapis')?1:0))*CAD:0,nDess=()=>S.dessal.reduce((a,b)=>a+b.n,0);
 function charges(){const c=[];const red=S.sites.reduce((a,i)=>a+SITES[i].red,0);if(red)c.push(['Redevances des parcs',red]);if(S.tables>4)c.push(['Entretien des tables',S.tables-4]);
   const cb=S.bat.reduce((a,b)=>a+(BAT[b.t].ch||0),0);if(cb)c.push(['Bâtiments du port',cb]);if(S.own.bateau)c.push(['Pinasse',10]);
   STAFF.forEach(s=>{const n=S.staff[s.id];if(n)c.push([s.nom+(n>1?' ×'+n:''),n*s.sal]);});return c;}
@@ -2111,15 +2111,30 @@ function vuePort(dt,now){syncPort();
     if(sb&&ring.visible){const p=ecran(sb.i+.5,1.3,sb.j+.5,cam3);epingle(p[0],p[1],BAT[sb.t].nom,'#3b9ef0');}}
   pops=pops.filter(o=>o.t<2.6);}
 // ----- parcs -----
+// petits bonshommes qui ratissent à marée basse
+let ratis=0,rats=[],plus=[];
+const nRat=()=>S.staff.saison+S.staff.ouvrier,wx=w=>(w[0]-50)*.1353,wz=w=>1-(1-w[1]/100)*15;
+function ratisse(){let bi=S.wild.length-1,bd=1e9;rats.forEach(p=>{if(p.o.visible)S.wild.forEach((w,i)=>{const d=Math.hypot(wx(w)-p.x,wz(w)-p.z);if(d<bd){bd=d;bi=i;}});});const w=S.wild.splice(bi,1)[0];S.stock++;if(run&&tab==='parc')plus.push({x:wx(w),z:wz(w),t:0});}
+function ratG(t){const k='r'+t;if(!GEO[k]){const m=MB();t==='ouvrier'?perso(m,'#ff8a1f','#2f6b4a','#e0453a'):perso(m,'#ffc531','#2f86c9','#fff1d2');for(const s of[-1,1])m.cyl(s*.036,.05,.005,.042,.046,.1,'#2b3b52',7);GEO[k]=m.done();}return GEO[k];}
+function ratO(){if(!GEO.rat){const m=MB();m.cyl(0,-.02,.17,.011,.011,.46,'#c98d54',6,.95);m.box(0,-.155,.36,.2,.022,.03,'#e2574c');for(let k=0;k<6;k++)m.box(-.085+k*.034,-.18,.37,.01,.05,.012,'#6b7783');GEO.rat=m.done().scale(1.45,1.1,1.3).translate(0,.02,-.03);}return GEO.rat;}
+function animRats(dt){const ty=[];for(let k=0;k<Math.min(6,S.staff.ouvrier);k++)ty.push('ouvrier');for(let k=0;k<S.staff.saison;k++)ty.push('saison');
+  while(rats.length>ty.length)scQ.remove(rats.pop().o);
+  ty.forEach((t,i)=>{let p=rats[i];if(!p||p.ty!==t){if(p)scQ.remove(p.o);const o=new T3.Group(),r=new T3.Mesh(ratO(),MAT),om=new T3.Mesh(GEO.om2||(GEO.om2=new T3.CircleGeometry(.13,12).rotateX(-Math.PI/2)),new T3.MeshBasicMaterial({color:0,transparent:true,opacity:.24,depthWrite:false}));om.position.y=.015;r.position.set(0,.2,.06);o.add(mesh(ratG(t),MAT,false),r,om);o.scale.setScalar(2.1);scQ.add(o);p=rats[i]={ty:t,o,r,x:(i%2?1:-1)*3.2,z:-1.5-i*1.6,a:0,w:0,f:i*1.3};}
+    const la=basse()&&!S.conge&&water<.35;if(!la){if(p.o.visible&&water>.35||S.conge){p.o.visible=false;p.x=(i%2?1:-1)*3.2;p.z=-1.5-i*1.6;p.c=null;}}else p.o.visible=true;if(!p.o.visible)return;
+    // cible : l'huître la plus proche non visée, sinon promenade dans une allée
+    const fuite=basse()&&tideLeft()<4;if(fuite)p.c=[(i%2?1:-1)*3.2,p.z,1];else{let b=null,bd=1e9;S.wild.forEach(w=>{const d=Math.hypot(wx(w)-p.x,(wz(w)-p.z))+(rats.some(q=>q!==p&&q.cw===w)?6:0);if(d<bd){bd=d;b=w;}});p.cw=b;if(b)p.c=[wx(b),wz(b)+.3];else if(!p.c||p.fini||p.c[2]){p.c=[[-2.03,0,2.03][Math.floor(Math.random()*3)]+Math.random()*.6-.3,.4-Math.random()*8];p.fini=false;}}
+    const dx=p.c[0]-p.x,dz=p.c[1]-p.z,d=Math.hypot(dx,dz);if(d>.12){const v=Math.min(d,(S.wild.length?1.9:.75)*dt);p.x+=dx/d*v;p.z+=dz/d*v;let e=Math.atan2(dx,dz)-p.a;e=Math.atan2(Math.sin(e),Math.cos(e));p.a+=e*Math.min(1,dt*9);p.w=1;}else{p.w=0;p.att=(p.att||0)+dt;if(p.att>1.6){p.att=0;p.fini=true;}}
+    p.o.position.set(p.x,solQ(p.x,p.z)+(p.w?Math.abs(Math.sin(ftime*9+p.f))*.05:0),p.z);p.o.rotation.set(0,p.a,p.w?Math.sin(ftime*9+p.f)*.06:0);const s=Math.sin(ftime*6.5+p.f);p.r.rotation.x=.12+s*.16;p.r.position.z=.06+s*.045;});}
 function vueParc(dt){camQ.aspect=CW/CH;camQ.fov=CW/CH>.75?42:54;camQ.setViewOffset(CW,CH,0,-CH*.0,CW,CH);camQ.updateMatrixWorld();
   const L=-1.0+water*1.5;eauQ.position.y=L;eauQ.material.uniforms.t.value=ftime;eauQ.material.uniforms.s.value=Math.min(4.5,L/.05);
   const occ=used(),nT=Math.min(28,S.tables),pr=S.lots.reduce((a,l)=>a+(l.p>=1?l.n:0),0),sg=nT+'|'+Math.min(occ,112)+'|'+Math.min(112,pr);
   let maj=sg!==sigQ||sigP!=='';if(sg!==sigQ){sigQ=sg;while(grpT.children.length){grpT.children[0].geometry.dispose();grpT.remove(grpT.children[0]);}const m=MB();for(let k=0;k<nT;k++){const x=[-1.015,1.015,-3.05,3.05][k%4],z=.2-Math.floor(k/4)*2.1-(k%4>1?1:0);const i0=k*4;const a=m.P.length;table3(m,0,0,0,Math.max(0,Math.min(4,occ-i0)),i0<pr);for(let q=a;q<m.P.length;q+=3){const X=m.P[q],Z=m.P[q+2];m.P[q]=x-Z*1.75;m.P[q+1]=m.P[q+1]*1.7+solQ(x,z);m.P[q+2]=z+X*1.75;}}if(m.P.length)grpT.add(mesh(m.done()));}
   sigP='';const M=new T3.Matrix4(),Q=new T3.Quaternion(),E=new T3.Euler();let c=0;S.wild.forEach((w,i)=>{if(c>=60)return;const x=(w[0]-50)*.1353,z=1-(1-w[1]/100)*15,s=1.5;const y=solQ(x,z);E.set(.12,(w[0]*7+w[1]*3)%6.28,.08);Q.setFromEuler(E);M.compose(new T3.Vector3(x,y,z),Q,new T3.Vector3(s,s,s));wildM.setMatrixAt(c++,M);const p=ecran(x,y+.1,z,camQ),q=ecran(x+.3,y+.1,z,camQ);w.sx=p[0];w.sy=p[1];w.sr=Math.max(10,(q[0]-p[0])*1.1);});if(wildM.count!==c)maj=true;wildM.count=c;wildM.visible=c>0;wildM.instanceMatrix.needsUpdate=true;
   cabQ.visible=!!S.niv;cabV.visible=!S.niv;pinQ.visible=!!S.own.bateau;const bz=water>.5?-13:-22;pinQ.position.set(2.8,Math.max(L-.1,solQ(0,-20)-.1)+Math.sin(ftime*1.5)*.04,(pinQ.position.z||-22)+(bz-(pinQ.position.z||-22))*Math.min(1,dt));pinQ.rotation.set(0,Math.PI/2+.3,Math.sin(ftime*1.2)*.03);
-  if(maj)R3.shadowMap.needsUpdate=true;R3.render(scQ,camQ);
+  animRats(dt);if(maj)R3.shadowMap.needsUpdate=true;R3.render(scQ,camQ);
+  for(const o of plus){o.t+=dt;const p=ecran(o.x,.4,o.z,camQ);ox.globalAlpha=Math.min(1,(1-o.t)*3);txt3('+1',p[0],p[1]-o.t*34,17,'#ffe27a');ox.globalAlpha=1;}plus=plus.filter(o=>o.t<.95);
   if(water<.4){const p=ecran(-4.35,2.1,-3.2,camQ);const s=S.niv?'Ta cabane':'À vendre';ox.font='15px '+POL;const w=ox.measureText(s).width/2+16;epingle(Math.max(w+4,p[0]),p[1],s,S.niv?'#ff8a3c':'#9aa4ad');}
-  if(!drawer){if(!basse()&&water>.6)msg('La mer recouvre les parcs','Retourne tes poches ou va à la cabane');else if(basse()&&!S.wild.length)msg('Tout est ramassé !','Reviens à la prochaine marée basse');}
+  if(!drawer){if(!basse()&&water>.6)msg('La mer recouvre les parcs','Retourne tes poches ou va à la cabane');else if(basse()&&!S.wild.length&&!nRat())msg('Tout est ramassé !','Reviens à la prochaine marée basse');}
   drawRake();}
 function msg(a,b){const y=CH*.44,w=Math.min(CW-40,310);ox.fillStyle='#fff4dc';ox.strokeStyle='#12324a';ox.lineWidth=3.5;rr3(CW/2-w/2,y-34,w,68,18);ox.stroke();ox.fill();txt3(a,CW/2,y-4,18,'#ffc531');ox.fillStyle='#4b5b6b';ox.font='600 13px system-ui,sans-serif';ox.textAlign='center';ox.fillText(b,CW/2,y+18);}
 // ---------- râteau ----------
@@ -2173,8 +2188,8 @@ const BAT={
  cabane:{nom:'Cabane',ico:'🛖',cat:0,prix:300,ch:10,max:1,txt:'Tu y nettoies tes huîtres à la main.',w:['#c0613f','#a85335'],r:['#7a4a2e','#5b3a26'],h:30,rh:18},
  bac:{nom:'Bac de dessalage',ico:'💧',cat:0,prix:250,ch:5,need:'cabane',txt:'+100 places au dessalage. Les dessalées se vendent au meilleur prix.',flat:'#4fa7c9',w:['#9aa7ad','#b8c4c9'],h:9},
  stock:{nom:'Bac de stockage',ico:'🧊',cat:0,prix:400,ch:5,need:'bac',txt:'+1 000 huîtres prêtes à vendre en réserve.',flat:'#dfeef3',w:['#8fa1aa','#a9b9c0'],h:14},
- laveuse:{nom:'Laveuse',ico:'🌀',cat:0,prix:900,ch:15,need:'stock',txt:'Nettoie toute seule 1 900 huîtres par jour.',w:['#e6dcc3','#cfc4aa'],r:['#2f5d7c','#264d68'],h:24,rh:10},
- tapis:{nom:'Tapis roulant',ico:'➡️',cat:0,prix:1500,ch:10,max:1,need:'laveuse',txt:'Envoie tout seul les huîtres propres au dessalage, +400 places.',flat:'#3a3f46',w:['#2a2e33','#3a3f46'],h:6},
+ laveuse:{nom:'Laveuse',ico:'🌀',cat:0,prix:900,ch:15,need:'stock',txt:'Nettoie toute seule 24 huîtres par seconde.',w:['#e6dcc3','#cfc4aa'],r:['#2f5d7c','#264d68'],h:24,rh:10},
+ tapis:{nom:'Tapis roulant',ico:'➡️',cat:0,prix:1500,ch:10,max:1,need:'laveuse',txt:'Dessale tout seul 24 huîtres par seconde, +400 places.',flat:'#3a3f46',w:['#2a2e33','#3a3f46'],h:6},
  calib:{nom:'Calibreuse',ico:'⚖️',cat:0,prix:2500,ch:20,max:1,need:'tapis',txt:'+2,40 € la douzaine et les laveuses vont 2 fois plus vite.',flat:'#F2C230',w:['#b8932a','#d2a832'],h:18},
  maison:{nom:'Maison des ouvriers',ico:'🏠',cat:0,prix:500,ch:10,txt:'Loge 4 employés de plus.',w:['#3e6b8a','#345b75'],r:['#7a4a2e','#5b3a26'],h:22,rh:12},
  ponton:{nom:'Ponton',ico:'⚓',cat:0,prix:150,ch:2,max:1,plage:1,txt:'Pour amarrer la pinasse. Se pose sur la plage.',flat:'#9c7a52',w:['#7a5a3a','#8a6a46'],h:5},
@@ -2260,11 +2275,12 @@ function adv(dt){
     if(day()!==S.dayN){S.dayN=day();newDay();}
     const tn=Math.floor(S.G/TIDE);
     if(tn!==S.tideN){S.tideN=tn;regen();
-      if(S.staff.saison&&!S.conge&&tph()<LOW){S.stock+=S.wild.length;S.wild=[];}}
+      ratis=0;}
+    if(basse()&&!S.conge&&S.wild.length&&nRat()){ratis+=d*1.35;while(ratis>=1&&S.wild.length){ratis--;ratisse();}}
     // cabane en continu
     let rate=S.niv?cleanRate():0;
     if(rate){S.acc+=rate*d;const k=Math.min(S.stock,Math.floor(S.acc));S.acc-=Math.floor(S.acc);if(k>0){S.stock-=k;S.propres+=k;}if(!S.stock)S.acc=0;}
-    if(has('bac')&&(has('tapis')||(S.staff.cab&&!S.conge)))toDess();
+    {let k=Math.floor(dessRate()*d);if(k){k=Math.min(k,Math.max(0,capPret()-S.pret));while(k>0&&S.dessal.length){const b=S.dessal[0],q=Math.min(k,b.n);b.n-=q;k-=q;S.pret+=q;if(!b.n)S.dessal.shift();}const q=Math.min(k,S.propres);S.propres-=q;S.pret+=q;toDess();}}
     vendCommerces(d);
     for(const b of S.dessal)b.t+=d;
     while(S.dessal.length&&S.dessal[0].t>=40&&S.pret<capPret()){const b=S.dessal[0],k=Math.min(b.n,capPret()-S.pret);S.pret+=k;b.n-=k;if(!b.n)S.dessal.shift();}
@@ -2333,7 +2349,7 @@ function conseil(){
   if(S.niv&&S.niv<4&&S.stock>=6&&!S.staff.cab)return'Nettoie tes huîtres dans la cabane, ou embauche un employé de cabane ✨';
   if(!S.staff.ouvrier&&S.lots.length>=3)return'Embauche un ouvrier : il s’occupe des poches à ta place (onglet Gestion) 👷';
   if(S.staff.ouvrier*24<used())return'Tes ouvriers ne suffisent plus : il en faut un pour 24 poches.';
-  if(!S.staff.saison&&S.argent>=60)return'Embauche un saisonnier : il ramasse les huîtres sauvages à ta place (Gestion) 🧑‍🌾';
+  if(!S.staff.saison&&S.argent>=60)return'Embauche un saisonnier : il ratisse les huîtres sauvages à ta place (Gestion) 🧑‍🌾';
   if(!S.staff.vendeur&&S.argent>=150)return'Embauche un vendeur : il vend tout seul tous les jours (Gestion) 🧑‍💼';
   if(S.tables>=maxTables()&&S.sites.length<SITES.length)return'Ton parc est plein : achète un nouveau parc sur le Bassin (Gestion, 🗺️)';
   if(!S.own.bateau)return has('ponton')?'Prochain grand achat : la pinasse (400 €, onglet Gestion) 🚤':'Construis un ponton sur la plage, puis achète la pinasse ⚓';
@@ -2375,9 +2391,9 @@ function render(f){
   }else if(tab==='cabane'){
     if(!S.niv){h+='<h3>🛖 Ta cabane</h3><div class="hcard"><b>🛖 Pas encore de cabane</b><small>Construis-la sur le port pour nettoyer tes huîtres : elles se vendront plus cher. Sans cabane, elles se vendent sales : 6 € la douzaine.</small><button data-a="goport">Aller au port</button></div>';}
     else{const rate=cleanRate();
-      h+='<h3>🛖 Nettoyage'+(rate?' · '+Math.round(rate*DAY).toLocaleString('fr-FR')+' par jour en automatique':'')+'</h3><div id="hcleanbox"></div><small class="hnote">Frotte avec le doigt pour enlever la vase et les coquillages. À nettoyer : '+S.stock+'</small>';
+      h+='<h3>🛖 Nettoyage'+(rate?' · '+rate+' par seconde':'')+'</h3><div id="hcleanbox"></div><small class="hnote">Frotte avec le doigt pour enlever la vase et les coquillages. À nettoyer : '+S.stock+'</small>';
       h+='<div class="hrow"><span>✨ Huîtres propres : '+S.propres+(S.niv<2?'<br><small>Elles se vendent 2,40 € de moins que les dessalées.</small>':'')+'</span>'+(S.niv>=2&&S.niv<5&&!S.staff.cab?'<button data-a="dess"'+(!S.propres||nDess()>=capDess()?' class="off"':'')+'>Au dessalage</button>':'')+'</div>';
-      if(S.niv>=2){const b=S.dessal[0];h+='<div class="hrow"><span>💧 Dessalage : '+nDess()+' / '+capDess()+(b?bar(Math.min(1,b.t/40),'#4fa7c9')+'<small>'+(b.t>=40?'Stockage plein : va vendre !':'Prêtes dans '+Math.ceil(40-b.t)+' s')+'</small>':'')+'</span></div>';}
+      if(S.niv>=2){const b=S.dessal[0];h+='<div class="hrow"><span>💧 Dessalage : '+nDess()+' / '+capDess()+(b?bar(dessRate()?nDess()/capDess():Math.min(1,b.t/40),'#4fa7c9')+'<small>'+(S.pret>=capPret()?'Stockage plein : va vendre !':dessRate()?dessRate()+' par seconde':'Prêtes dans '+Math.max(0,Math.ceil(40-b.t))+' s')+'</small>':'')+'</span></div>';}
       h+='<div class="hrow"><span>'+(S.niv>=3?'🧊 Stockage':'🪣 Seau')+' : '+S.pret+' / '+capPret()+' prêtes à vendre'+bar(S.pret/capPret())+'</span></div>';
       if(S.niv<6){const n=['cabane','bac','stock','laveuse','tapis','calib'][S.niv],B=BAT[n];h+='<div class="hcard hnext"><b>🔧 Prochain bâtiment : '+B.ico+' '+B.nom+'</b><small>'+B.txt+'</small><button data-a="goport">Construire sur le port · '+eur(B.prix)+'</button></div>';}
       else h+='<p class="hnote">Ta chaîne est complète 🎉 Ajoute des laveuses, des bacs et du stockage sur le port pour produire plus.</p>';}
@@ -2409,7 +2425,7 @@ sec.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a]');if(!
 let sheetDown=false,lastSheet='';sheet.addEventListener('pointerdown',()=>{sheetDown=true;});['pointerup','pointercancel'].forEach(ev=>addEventListener(ev,()=>setTimeout(()=>{sheetDown=false;},60)));
 sec.addEventListener('click',e=>{const b=e.target.closest('.hbuild [data-a]');if(!b)return;act(b.dataset.a,+b.dataset.i||0,b.dataset.t);});
 return{debug:{tapCell,dessine,batEn,ecran:(x,y,z)=>ecran(x,y,z,cam3),info:()=>R3.info.render,get cam(){return cam;},adv,act,get S(){return S;},set S(v){S=v;},render,drawClean,scrubAt,get slots(){return slots;},charges},
-  open(){load();run=true;sec.prepend(cv);cv.after(ov);if(!R3)init3();lastHud=lastTabs='';lastSheet='';sigP=sigQ='';gens.forEach(p=>scP.remove(p.o));gens=[];const dt=Math.min(1200,(Date.now()-S.lastReal)/1000);S.lastReal=Date.now();if(S.tideN<0){S.tideN=Math.floor(S.G/TIDE);regen();}adv(dt);tab='port';drawer=false;slots=[];site=0;bsel=null;selB=-1;moving=-1;render();
+  open(){load();run=true;sec.prepend(cv);cv.after(ov);if(!R3)init3();lastHud=lastTabs='';lastSheet='';sigP=sigQ='';gens.forEach(p=>scP.remove(p.o));gens=[];plus=[];const dt=Math.min(1200,(Date.now()-S.lastReal)/1000);S.lastReal=Date.now();if(S.tideN<0){S.tideN=Math.floor(S.G/TIDE);regen();}adv(dt);tab='port';drawer=false;slots=[];site=0;bsel=null;selB=-1;moving=-1;render();
     cancelAnimationFrame(raf);lastF=performance.now();raf=requestAnimationFrame(frame);clearInterval(timer);timer=setInterval(tick,500);},
   back(){if(run)save();run=false;clearInterval(timer);cancelAnimationFrame(raf);cancelAnimationFrame(craf);raf=craf=0;return true;}};
 })();
