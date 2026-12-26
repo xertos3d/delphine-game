@@ -24,6 +24,7 @@ h2{font-size:28px}
 #bille{position:fixed;inset:0;overflow:hidden;touch-action:none}
 #bcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #huit{position:fixed;inset:0;overflow:hidden;background:#cdb98a;color:#fff}#hcv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none}#hback{position:absolute;top:10px;left:10px;z-index:5}#hhud{position:absolute;top:8px;left:98px;right:8px;z-index:4;display:grid;gap:5px;pointer-events:none}.hl{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.hl b{background:rgba(10,36,51,.86);border-radius:12px;padding:4px 9px;font:600 12px system-ui,sans-serif;color:#fff}.hl b.hm{color:#F2C230}.hl b.neg{color:#ff8a80}.hl b.lo{background:#d8c48f;color:#3b2f14}.hl b.hi{background:#2f86ab}#hcons{background:rgba(22,63,87,.92);border-radius:12px;padding:6px 10px;font-size:12px;line-height:1.3;color:#ffe7a3}#htabs{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#0a2433}#huit #htabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;background:#163f57;color:#fff;border:0;border-radius:12px;padding:5px 2px;font:600 11px system-ui,sans-serif}#huit #htabs button span{font-size:18px}#huit #htabs button.sel{background:#378ADD}#hsheet{position:absolute;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:3;padding:0 10px 8px;overflow-y:auto;-webkit-overflow-scrolling:touch}#huit.open #hsheet{max-height:62%;background:rgba(13,47,68,.97);border-radius:18px 18px 0 0;padding-top:4px;box-shadow:0 -6px 20px #0005}#huit.open[data-tab=cabane] #hsheet{max-height:calc(100% - 185px)}#huit h3{margin:12px 0 6px;font-size:15px}#huit button.hhandle{width:100%;margin-top:6px;background:rgba(10,36,51,.9)}#hcleanbox{height:230px;border-radius:14px;overflow:hidden}#hclean{width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none}.hnote{display:block;color:#9db4d8;font-size:12px;margin:6px 0}.hwarn{display:block;color:#ffb07a;font-size:12px}.hrow{display:flex;align-items:center;gap:10px;background:#163f57;border-radius:12px;padding:9px 12px;margin-bottom:6px;font-size:14px}.hrow span{flex:1}.hbar{height:7px;background:#0a2433;border-radius:4px;margin-top:5px;overflow:hidden}.hbar i{display:block;height:100%;border-radius:4px}#huit button:not(.back){font:600 14px system-ui,sans-serif;border:0;border-radius:12px;padding:9px 12px;background:#3FB26B;color:#fff}#huit button.off{background:#3a5568!important;color:#9db4d8!important}.hcard{display:grid;gap:4px;background:#163f57;border-radius:14px;padding:12px;margin-bottom:8px}.hcard small{color:#9db4d8}.hmap{width:100%;max-width:220px;margin:4px auto;display:block}.hcard em{color:#ff8a80;font-size:13px}.hprix{color:#F2C230;font-weight:700;font-size:13px}.hnext{border:1.5px dashed #F2C230}#huit .hbtns{display:flex;gap:8px}#huit .hbtns button{flex:1}#huit button.hsec{background:#3a5568}#hreset{margin-top:14px;width:100%;background:#3a5568!important}#hfx{position:absolute;left:50%;top:30%;transform:translateX(-50%);z-index:6;background:#fff;color:#0d2f44;font:600 14px system-ui,sans-serif;border-radius:14px;padding:8px 14px;white-space:nowrap;box-shadow:0 4px 14px #0006;pointer-events:none}
+#hiso{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:1;touch-action:none;-webkit-user-select:none;user-select:none}#huit[data-tab=port] #hiso{display:block}#huit[data-tab=port] #hsheet{background:rgba(10,36,51,.96);border-radius:18px 18px 0 0;padding-top:8px}.hbuild{display:flex;gap:8px;overflow-x:auto;padding:8px 0 2px;-webkit-overflow-scrolling:touch}#huit button.hbc{flex:0 0 84px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#163f57;padding:8px 4px}#huit .hbc span{font-size:24px}#huit .hbc b{font-size:11px;line-height:1.15;text-align:center}#huit .hbc i{font-style:normal;font-size:11px;color:#F2C230}#huit button.hbc.sel{background:#378ADD}#huit button.hbc.off{opacity:.5;background:#163f57!important}#huit .hcats button,#huit .hsites button{flex:1;padding:6px 4px;font-size:12px}#huit .hsites{margin-bottom:6px}
 #myth{position:fixed;inset:0;overflow:hidden;touch-action:none;background:#0B1530}#mcv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#mback{position:absolute;top:10px;left:10px;z-index:3}
 #bback{position:absolute;top:10px;left:10px;z-index:3}
 .bpanel{position:absolute;left:12px;right:12px;bottom:12px;max-width:420px;margin:auto;max-height:calc(100% - 64px);overflow:auto;background:#0d1b2ae8;border:2px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:10px;text-align:center;z-index:2}
@@ -337,7 +338,7 @@ function makeLevel(n){
 }
 //END
 const COL=['#e0454f','#2673d9','#2a9d55','#ffd21a','#8b4fd1','#e2629f','#0fa3b1','#8a5a3b','#e6edf5','#a6e22e','#ff7417','#363b45'];
-const VERSION=52,UNDOS=5,BONUS_UNTIL=5;
+const VERSION=53,UNDOS=5,BONUS_UNTIL=5;
 let undos=UNDOS;
 const $=id=>document.getElementById(id),cv=$('cv');
 const W=390,N=18,UH=24,JW=44,BOT=16;
@@ -1848,7 +1849,7 @@ const SHOP=[
  {id:'poche',nom:'Poche à huîtres',ico:'🧺',prix:10,txt:'100 huîtres par poche, posée sur une table.',multi:true,lot:[1,10]},
  {id:'table',nom:'Table ostréicole',ico:'🪵',prix:80,txt:'4 poches de plus. Entretien : 1 € par jour.',multi:true,lot:[1,5]},
  {id:'naiss',nom:'1 000 bébés huîtres',ico:'🐣',prix:40,txt:'Achetés à un autre ostréiculteur, pour remplir tes poches sans attendre la saison.',multi:true,lot:[1,10]},
- {id:'bateau',nom:'Pinasse d’occasion',ico:'🚤',prix:400,txt:'Parcs du large (plus d’huîtres sauvages), récolte à marée haute, accès au marché d’Arcachon. Gasoil et entretien : 10 € par jour.'}];
+ {id:'bateau',nom:'Pinasse d’occasion',ico:'🚤',prix:400,txt:'Parcs du large (plus d’huîtres sauvages), récolte à marée haute, accès au marché d’Arcachon. Il faut un ponton sur le port. Gasoil et entretien : 10 € par jour.'}];
 const SITES=[
  {c:'La Teste',nom:'La Teste-de-Buch',prix:0,red:0,x:78,y:80},
  {c:'Gujan',nom:'Gujan-Mestras',prix:800,red:20,x:90,y:64},
@@ -1870,22 +1871,25 @@ const OUTILS=[
  {nom:'Tapis roulant',ico:'➡️',prix:1500,txt:'Envoie tout seul les huîtres propres au dessalage, agrandi à 500 places.'},
  {nom:'Calibreuse',ico:'⚖️',prix:2500,txt:'Trie par taille : +2 € la douzaine, et la laveuse va 2 fois plus vite.'}];
 let S,tab='parc',run=false,timer=0,lastSave=0,fx=[],resetArm=0,drawer=false;
-function fresh(){return{G:965,argent:20,stock:0,propres:0,dessal:[],pret:0,niv:0,naissain:0,collStock:0,coll:[],lots:[],pochesLibres:1,tables:1,sites:[0],lignes:0,conge:0,staff:{saison:0,ouvrier:0,cab:0,vendeur:0},
+function fresh(){return{G:965,argent:20,stock:0,propres:0,dessal:[],pret:0,niv:0,naissain:0,collStock:0,coll:[],lots:[],pochesLibres:1,tables:1,sites:[0],bat:[],zones:{0:[1,0,0,0]},cv:[],conge:0,staff:{saison:0,ouvrier:0,cab:0,vendeur:0},
   wild:[],tideN:-1,dayN:-1,own:{},ventes:0,vendu:[0,0,0],jr:{rev:0,chg:0},hier:null,acc:0,lastReal:Date.now()};}
 function load(){try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){S=null;}if(!S||typeof S.G!=='number')S=fresh();
   const f=fresh();for(const k in f)if(S[k]==null)S[k]=f[k];if(S.own.cabane&&!S.niv){S.niv=1;}delete S.own.cabane;
   if(S.own.aide){S.staff.saison=Math.max(1,S.staff.saison);delete S.own.aide;}
   if(S.poches){S.poches.forEach(p=>S.lots.push({n:1,p:p.p,flip:p.flip}));delete S.poches;}
   S.coll=S.coll.map(c=>c.n?c:{n:1,p:c.p});if(S.dayN<0)S.dayN=day();if(S.conc){S.sites=[...Array(Math.min(7,S.conc)).keys()];delete S.conc;}
+  S.sites.forEach(s=>{if(!S.zones[s])S.zones[s]=[1,0,0,0];});
+  if(!S.bat.length&&(S.niv||S.lignes||S.own.bateau)){const L=['cabane','bac','stock','laveuse','tapis','calib'].slice(0,S.niv);for(let k=0;k<(S.lignes||0);k++)L.push('laveuse','bac','stock');if(S.own.bateau)L.push('ponton');for(let k=3;k<nStaff();k+=4)L.push('maison');L.forEach(t=>autoPlace(t,0));}
+  delete S.lignes;recalc();
   S.lots.sort((a,b)=>a.p-b.p);const m=[];for(const l of S.lots){const q=m[m.length-1];if(q&&Math.abs(q.p-l.p)<.08&&(q.p>=1)===(l.p>=1)){q.p=(q.p*q.n+l.p*l.n)/(q.n+l.n);q.n+=l.n;q.flip=Math.min(q.flip,l.flip);}else m.push({...l});}S.lots=m;}
 function save(){S.lastReal=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 const day=()=>Math.floor(S.G/DAY),saison=()=>day()%4,jour=()=>day()%7;
 const tph=()=>(S.G%TIDE)/TIDE,basse=()=>tph()<LOW;
 const tideLeft=()=>Math.ceil(basse()?(LOW-tph())*TIDE:(1-tph())*TIDE);
 const places=()=>S.tables*4,used=()=>S.lots.reduce((a,l)=>a+l.n,0),maxTables=()=>S.sites.length*10;
-const capPret=()=>S.niv>=3?1000+S.lignes*2000:24,capDess=()=>S.niv>=5?500+S.lignes*500:100,cleanRate=()=>(S.conge?0:S.staff.cab)+(S.niv>=4?(S.niv>=6?16:8):0)+S.lignes*16,nDess=()=>S.dessal.reduce((a,b)=>a+b.n,0);
-function charges(){const c=[];const red=S.sites.reduce((a,i)=>a+SITES[i].red,0);if(red)c.push(['Redevances des parcs',red]);if(S.tables>4)c.push(['Entretien des tables',S.tables-4]);if(S.lignes)c.push(['Lignes de production',S.lignes*40]);
-  if(S.niv)c.push(['Cabane (eau, électricité)',S.niv*15]);if(S.own.bateau)c.push(['Pinasse',10]);
+const capPret=()=>nb('stock')?nb('stock')*1000:24,capDess=()=>nb('bac')*100+(has('tapis')?400:0),cleanRate=()=>(S.conge?0:S.staff.cab)+nb('laveuse')*8*(has('calib')?2:1),nDess=()=>S.dessal.reduce((a,b)=>a+b.n,0);
+function charges(){const c=[];const red=S.sites.reduce((a,i)=>a+SITES[i].red,0);if(red)c.push(['Redevances des parcs',red]);if(S.tables>4)c.push(['Entretien des tables',S.tables-4]);
+  const cb=S.bat.reduce((a,b)=>a+(BAT[b.t].ch||0),0);if(cb)c.push(['Bâtiments du port',cb]);if(S.own.bateau)c.push(['Pinasse',10]);
   STAFF.forEach(s=>{const n=S.staff[s.id];if(n)c.push([s.nom+(n>1?' ×'+n:''),n*s.sal]);});return c;}
 const totCh=()=>charges().reduce((a,c)=>a+c[1],0);
 const CENT=[35,50,65];
@@ -1904,6 +1908,7 @@ function cabane(x,y,w,h,col,roof,lab,sold){
   gx.fillStyle='#6b4f33';gx.fillRect(x-4,y+h,w+8,6);
   if(lab){gx.fillStyle='rgba(8,36,51,.75)';gx.font='600 11px system-ui,sans-serif';const tw=gx.measureText(lab).width+16,cx=Math.max(tw/2+6,Math.min(CW-tw/2-6,x+w/2));gx.fillRect(cx-tw/2,y+h+10,tw,20);gx.fillStyle=sold?'#F2C230':'#fff';gx.textAlign='center';gx.fillText(lab,cx,y+h+24);}}
 function drawParc(){
+  if(tab==='port'){raf=run?requestAnimationFrame(drawParc):0;return;}
   const r=cv.getBoundingClientRect();if(!r.width||!run){raf=0;return;}const dp=Math.min(2,devicePixelRatio||1);
   if(cv.width!==Math.round(r.width*dp)||cv.height!==Math.round(r.height*dp)){cv.width=Math.round(r.width*dp);cv.height=Math.round(r.height*dp);}
   gx.setTransform(cv.width/r.width,0,0,cv.width/r.width,0,0);CW=r.width;CH=r.height;
@@ -1980,11 +1985,132 @@ cc.addEventListener('pointerdown',e=>{e.preventDefault();scrub=true;try{cc.setPo
 cc.addEventListener('pointermove',e=>{if(!scrub)return;e.preventDefault();const p=rpos(e,cc),d=Math.hypot(p[0]-brush[0],p[1]-brush[1]);const n=Math.ceil(d/6);for(let k=1;k<=n;k++)scrubAt(brush[0]+(p[0]-brush[0])*k/n,brush[1]+(p[1]-brush[1])*k/n,d/n);brush=p;});
 const cup=()=>{if(scrub){scrub=false;brush=null;save();render();}};cc.addEventListener('pointerup',cup);cc.addEventListener('pointercancel',cup);
 [cv,cc].forEach(c=>{c.addEventListener('touchstart',e=>{if(c===cc||(tab==='parc'&&basse()))e.preventDefault();},{passive:false});c.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});});
+// ---------- port : carte à construire ----------
+const G=12,ZPRIX=[0,2000,3000,6000];
+const BAT={
+ cabane:{nom:'Cabane',ico:'🛖',cat:0,prix:300,ch:10,max:1,txt:'Tu y nettoies tes huîtres à la main.',w:['#c0613f','#a85335'],r:['#7a4a2e','#5b3a26'],h:30,rh:18},
+ bac:{nom:'Bac de dessalage',ico:'💧',cat:0,prix:250,ch:5,need:'cabane',txt:'+100 places au dessalage. Les dessalées se vendent au meilleur prix.',flat:'#4fa7c9',w:['#9aa7ad','#b8c4c9'],h:9},
+ stock:{nom:'Bac de stockage',ico:'🧊',cat:0,prix:400,ch:5,need:'bac',txt:'+1 000 huîtres prêtes à vendre en réserve.',flat:'#dfeef3',w:['#8fa1aa','#a9b9c0'],h:14},
+ laveuse:{nom:'Laveuse',ico:'🌀',cat:0,prix:900,ch:15,need:'stock',txt:'Nettoie toute seule 1 900 huîtres par jour.',w:['#e6dcc3','#cfc4aa'],r:['#2f5d7c','#264d68'],h:24,rh:10},
+ tapis:{nom:'Tapis roulant',ico:'➡️',cat:0,prix:1500,ch:10,max:1,need:'laveuse',txt:'Envoie tout seul les huîtres propres au dessalage, +400 places.',flat:'#3a3f46',w:['#2a2e33','#3a3f46'],h:6},
+ calib:{nom:'Calibreuse',ico:'⚖️',cat:0,prix:2500,ch:20,max:1,need:'tapis',txt:'+2 € la douzaine et les laveuses vont 2 fois plus vite.',flat:'#F2C230',w:['#b8932a','#d2a832'],h:18},
+ maison:{nom:'Maison des ouvriers',ico:'🏠',cat:0,prix:500,ch:10,txt:'Loge 4 employés de plus.',w:['#3e6b8a','#345b75'],r:['#7a4a2e','#5b3a26'],h:22,rh:12},
+ ponton:{nom:'Ponton',ico:'⚓',cat:0,prix:150,ch:2,max:1,plage:1,txt:'Pour amarrer la pinasse. Se pose sur la plage.',flat:'#9c7a52',w:['#7a5a3a','#8a6a46'],h:5},
+ degust:{nom:'Stand de dégustation',ico:'🍽️',cat:1,prix:1200,ch:15,dem:15,px:14,txt:'Vend 15 douzaines par jour à 14 €.',w:['#f1ead8','#ddd3bd'],r:['#E24B4A','#c23a39'],h:18,rh:12},
+ poisson:{nom:'Poissonnerie',ico:'🐟',cat:1,prix:2500,ch:30,dem:40,px:10,txt:'Vend 40 douzaines par jour à 10 €.',w:['#e6f0f0','#cfdede'],r:['#2BC4C4','#1fa3a3'],h:20,rh:12},
+ resto:{nom:'Restaurant',ico:'🍷',cat:1,prix:6000,ch:60,dem:30,px:18,txt:'Vend 30 douzaines par jour à 18 €.',w:['#fff','#e6e0d4'],r:['#2f3a4a','#252e3b'],h:26,rh:14},
+ pin:{nom:'Pin',ico:'🌲',cat:2,prix:15,att:2,deco:1,txt:'+2 d’attrait.'},
+ hort:{nom:'Hortensia',ico:'💐',cat:2,prix:8,att:1,deco:1,plage:1,txt:'+1 d’attrait.'},
+ banc:{nom:'Banc',ico:'🪑',cat:2,prix:30,att:2,deco:1,plage:1,txt:'+2 d’attrait.'},
+ lamp:{nom:'Lampadaire',ico:'💡',cat:2,prix:25,att:2,deco:1,plage:1,txt:'+2 d’attrait.'},
+ filets:{nom:'Filets de pêche',ico:'🕸️',cat:2,prix:20,att:2,deco:1,plage:1,txt:'+2 d’attrait.'},
+ barque:{nom:'Barque décorative',ico:'🛶',cat:2,prix:60,att:4,deco:1,plage:1,txt:'+4 d’attrait.'}};
+const CATS=['Production','Commerce','Déco','Parcelles'];
+const nb=t=>S.bat.filter(b=>b.t===t).length,has=t=>nb(t)>0;
+const attrait=()=>S.bat.reduce((a,b)=>a+(BAT[b.t].att||0),0),attMul=()=>1+Math.min(100,attrait())/100;
+function recalc(){let n=0;for(const t of['cabane','bac','stock','laveuse','tapis','calib']){if(has(t))n++;else break;}S.niv=n;}
+const staffCap=()=>3+4*nb('maison'),nStaff=()=>Object.values(S.staff).reduce((a,b)=>a+b,0);
+const zone=(i,j)=>(j<6?0:1)+(i<7?0:2),terr=(i,j)=>i<2?'eau':i===2?'plage':'terre';
+const zprix=(z,s)=>Math.round(ZPRIX[z]*(1+s*.5));
+const zOpen=(s,z)=>z===0||(S.zones[s]||[])[z];
+function libre(s,i,j){return!S.bat.some(b=>b.s===s&&b.i===i&&b.j===j);}
+function okCell(t,s,i,j){const B=BAT[t],tr=terr(i,j);if(i<0||j<0||i>=G||j>=G)return'';if(tr==='eau')return'Ici c’est l’eau : tes parcs se gèrent dans l’onglet Parcs.';
+  if(!zOpen(s,zone(i,j)))return'Cette parcelle est fermée : achète-la (catégorie Parcelles).';
+  if(t==='ponton'&&tr!=='plage')return'Le ponton se pose sur la plage.';if(tr==='plage'&&!B.plage)return'Sur la plage : seulement le ponton et la déco.';
+  if(!libre(s,i,j))return'Il y a déjà quelque chose ici.';return'ok';}
+function peutConstruire(t){const B=BAT[t];if(B.max&&nb(t)>=B.max)return'Déjà construit.';if(B.need&&!has(B.need))return'Il faut d’abord : '+BAT[B.need].nom;return'';}
+function autoPlace(t,s){for(let i=3;i<G;i++)for(let j=0;j<G;j++)if(okCell(t,s,t==='ponton'?2:i,j)==='ok'){const ii=t==='ponton'?2:i;S.bat.push({t,s,i:ii,j});return true;}return false;}
+// caméra
+const ic=document.createElement('canvas');ic.id='hiso';const ig=ic.getContext('2d');let iraf=0,IW=360,IH=640,cam={x:0,y:0,z:1},bsel=null,bcat=0,selB=-1,moving=-1,site=0,hov=null;
+const TW=60,TH=30;
+function P(i,j,z){const k=cam.z;return[IW/2+cam.x+(i-j)*TW/2*k,IH*.18+cam.y+(i+j)*TH/2*k-(z||0)*k];}
+function cellAt(x,y){const k=cam.z,u=(x-IW/2-cam.x)/(TW/2*k),v=(y-IH*.18-cam.y)/(TH/2*k);return[Math.floor((u+v)/2),Math.floor((v-u)/2)];}
+function ipoly(pts,col){ig.fillStyle=col;ig.beginPath();pts.forEach((p,n)=>n?ig.lineTo(p[0],p[1]):ig.moveTo(p[0],p[1]));ig.closePath();ig.fill();}
+function itile(i,j,col){ipoly([P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1)],col);}
+function ibox(i,j,B,ghost){const m=.12,a=P(i+m,j+m),b=P(i+1-m,j+m),c=P(i+1-m,j+1-m),d=P(i+m,j+1-m),hz=B.h*cam.z,up=p=>[p[0],p[1]-hz];
+  if(ghost)ig.globalAlpha=.55;
+  ipoly([d,c,up(c),up(d)],B.w[0]);ipoly([b,c,up(c),up(b)],B.w[1]);
+  if(B.r){const cx=(a[0]+c[0])/2,cy=(a[1]+c[1])/2-hz-B.rh*cam.z;ipoly([up(a),up(d),[cx,cy]],B.r[0]);ipoly([up(a),up(b),[cx,cy]],B.r[1]);ipoly([up(d),up(c),[cx,cy]],B.r[0]);ipoly([up(b),up(c),[cx,cy]],B.r[1]);
+    ig.fillStyle='#3b2a1c';const dx=(d[0]+c[0])/2,dy=(d[1]+c[1])/2;ig.fillRect(dx-3*cam.z,dy-12*cam.z,6*cam.z,12*cam.z);}
+  else ipoly([up(a),up(b),up(c),up(d)],B.flat);
+  ig.globalAlpha=1;}
+function ideco(t,i,j,ghost){const[x,y]=P(i+.5,j+.5),k=cam.z;if(ghost)ig.globalAlpha=.55;
+  if(t==='pin'){ig.fillStyle='#6b4f33';ig.fillRect(x-2.5*k,y-28*k,5*k,28*k);[[0,-34,16,10,'#2f6b3e'],[4,-41,12,8,'#3c7f4b'],[-3,-46,8,6,'#4b9259']].forEach(e=>{ig.fillStyle=e[4];ig.beginPath();ig.ellipse(x+e[0]*k,y+e[1]*k,e[2]*k,e[3]*k,0,0,6.283);ig.fill();});}
+  else if(t==='hort'){const c=['#7aa8e8','#e88bc0','#b48be8'][(i*7+j*3)%3];ig.fillStyle='#3c7f4b';ig.beginPath();ig.ellipse(x,y-2*k,12*k,5*k,0,0,6.283);ig.fill();ig.fillStyle=c;for(let n=0;n<10;n++){const a=n*.63;ig.beginPath();ig.arc(x+Math.cos(a)*7*k,y-7*k+Math.sin(a)*4*k,4*k,0,6.283);ig.fill();}}
+  else if(t==='banc'){ig.fillStyle='#7a5a3a';ig.fillRect(x-12*k,y-8*k,24*k,4*k);ig.fillRect(x-12*k,y-14*k,24*k,3*k);ig.fillStyle='#3a3f46';ig.fillRect(x-10*k,y-4*k,2*k,5*k);ig.fillRect(x+8*k,y-4*k,2*k,5*k);}
+  else if(t==='lamp'){ig.fillStyle='#2f3a4a';ig.fillRect(x-1.5*k,y-34*k,3*k,34*k);ig.fillStyle='#ffe7a3';ig.beginPath();ig.arc(x,y-36*k,5*k,0,6.283);ig.fill();}
+  else if(t==='filets'){ig.strokeStyle='#5a4632';ig.lineWidth=2*k;ig.beginPath();ig.moveTo(x-12*k,y);ig.lineTo(x-12*k,y-22*k);ig.moveTo(x+12*k,y);ig.lineTo(x+12*k,y-22*k);ig.stroke();ig.strokeStyle='rgba(60,60,60,.55)';ig.lineWidth=1;for(let n=0;n<5;n++){ig.beginPath();ig.moveTo(x-12*k,y-(4+n*4)*k);ig.lineTo(x+12*k,y-(4+n*4)*k);ig.stroke();}}
+  else if(t==='barque'){ig.fillStyle='#E24B4A';ig.beginPath();ig.moveTo(x-16*k,y-8*k);ig.quadraticCurveTo(x,y+2*k,x+16*k,y-8*k);ig.lineTo(x+12*k,y-2*k);ig.lineTo(x-12*k,y-2*k);ig.fill();ig.fillStyle='#f1ead8';ig.fillRect(x-14*k,y-9*k,28*k,2*k);}
+  ig.globalAlpha=1;}
+function drawIso(){
+  const r=ic.getBoundingClientRect();if(!r.width||!run||tab!=='port'){iraf=0;return;}const dp=Math.min(2,devicePixelRatio||1);
+  if(ic.width!==Math.round(r.width*dp)||ic.height!==Math.round(r.height*dp)){ic.width=Math.round(r.width*dp);ic.height=Math.round(r.height*dp);}
+  ig.setTransform(ic.width/r.width,0,0,ic.width/r.width,0,0);IW=r.width;IH=r.height;
+  if(cam.init!==site+'/'+Math.round(IW)){cam.z=1.25;const ci=5,cj=3,ty=(120+IH-300)/2;cam.x=-(ci-cj)*TW/2*cam.z;cam.y=ty-IH*.18-(ci+cj)*TH/2*cam.z;cam.init=site+'/'+Math.round(IW);}
+  ig.fillStyle='#3c93b8';ig.fillRect(0,0,IW,IH);
+  const t0=Date.now()/600,tabIdx=S.sites.indexOf(site)*10;let nt=0;
+  for(let s=0;s<2*G;s++)for(let i=Math.max(-2,s-G+1);i<=Math.min(G-1,s);i++){const j=s-i;if(j<0||j>=G)continue;const tr=terr(i,j);
+    itile(i,j,tr==='eau'?((i+j)%2?'#4fa7c9':'#55adcf'):tr==='plage'?'#e2cf9f':((i+j)%2?'#9cc58a':'#a5cc93'));
+    if(tr!=='eau'&&!zOpen(site,zone(i,j)))itile(i,j,'rgba(30,40,50,.45)');
+    if(bsel&&tr!=='eau'&&okCell(bsel,site,i,j)==='ok')itile(i,j,'rgba(63,178,107,.28)');}
+  // parcs dans l'eau : une table par case
+  for(let j=0;j<G;j++)for(let i=0;i<2;i++){const n=tabIdx+j*2+i;if(n>=S.tables)continue;const a=P(i+.15,j+.5),b=P(i+.85,j+.5);
+    ig.strokeStyle='#6b4f33';ig.lineWidth=3*cam.z;ig.beginPath();ig.moveTo(a[0],a[1]-4*cam.z);ig.lineTo(b[0],b[1]-4*cam.z);ig.stroke();
+    const occ=used()>n*4;ig.fillStyle=occ?'#8c8a6c':'rgba(140,138,108,.3)';for(let q=0;q<3;q++){const p=P(i+.25+q*.25,j+.5);ig.fillRect(p[0]-5*cam.z,p[1]-9*cam.z,10*cam.z,5*cam.z);}}
+  // vagues
+  ig.strokeStyle='rgba(255,255,255,.25)';ig.lineWidth=1.2;for(let n=0;n<6;n++){const p=P(-1.5,n*2+((t0*.3)%2));ig.beginPath();ig.moveTo(p[0]-15,p[1]);ig.quadraticCurveTo(p[0],p[1]-4,p[0]+15,p[1]);ig.stroke();}
+  // objets triés en profondeur
+  const L=S.bat.map((b,n)=>({b,n})).filter(o=>o.b.s===site&&o.n!==moving).sort((a,b)=>(a.b.i+a.b.j)-(b.b.i+b.b.j));
+  for(const{b,n}of L){const B=BAT[b.t];if(B.deco)ideco(b.t,b.i,b.j);else ibox(b.i,b.j,B);
+    if(b.t==='ponton'&&S.own.bateau&&PIN.complete){const p=P(b.i-.9,b.j+.5),w=110*cam.z;ig.drawImage(PIN,p[0]-w/2,p[1]-w*.32,w,w*150/360);}
+    if(n===selB){const p=P(b.i+.5,b.j+.5);ig.strokeStyle='#F2C230';ig.lineWidth=2.5;ig.beginPath();ig.ellipse(p[0],p[1],TW*.45*cam.z,TH*.45*cam.z,0,0,6.283);ig.stroke();}}
+  if(hov&&(bsel||moving>=0)){const t=bsel||S.bat[moving].t,ok=okCell(t,site,hov[0],hov[1])==='ok';itile(hov[0],hov[1],ok?'rgba(63,178,107,.5)':'rgba(226,75,74,.45)');if(ok){if(BAT[t].deco)ideco(t,hov[0],hov[1],true);else ibox(hov[0],hov[1],BAT[t],true);}}
+  // cadenas des parcelles
+  for(let z=1;z<4;z++)if(!zOpen(site,z)){const c=[[4.5,8.5],[9,2.5],[9,8.5]][z-1],p=P(c[0],c[1]);const s='🔒 '+eur(zprix(z,S.sites.indexOf(site)));ig.font='700 '+Math.round(11*Math.max(.8,cam.z))+'px system-ui,sans-serif';const w=ig.measureText(s).width+18;
+    ig.fillStyle='rgba(13,47,68,.9)';ig.beginPath();ig.roundRect?ig.roundRect(p[0]-w/2,p[1]-11,w,22,11):ig.rect(p[0]-w/2,p[1]-11,w,22);ig.fill();ig.fillStyle='#F2C230';ig.textAlign='center';ig.fillText(s,p[0],p[1]+4);}
+  iraf=requestAnimationFrame(drawIso);}
+// gestes : glisser = déplacer la vue, pincer = zoomer, toucher = poser / choisir
+const ptrs=new Map();let pinch=null,downAt=null,moved=false;
+ic.addEventListener('pointerdown',e=>{e.preventDefault();try{ic.setPointerCapture(e.pointerId);}catch(_){}ptrs.set(e.pointerId,rpos(e,ic));
+  if(ptrs.size===1){downAt=rpos(e,ic);moved=false;hov=bsel||moving>=0?cellAt(...downAt):null;}
+  if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:cam.z};moved=true;}});
+ic.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const p=rpos(e,ic),o=ptrs.get(e.pointerId);ptrs.set(e.pointerId,p);
+  if(ptrs.size===2&&pinch){const[a,b]=[...ptrs.values()];cam.z=Math.max(.55,Math.min(1.8,pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d));return;}
+  if(downAt&&Math.hypot(p[0]-downAt[0],p[1]-downAt[1])>10)moved=true;
+  if(moved){cam.x+=p[0]-o[0];cam.y+=p[1]-o[1];}else if(bsel||moving>=0)hov=cellAt(...p);});
+const iup=e=>{if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId);ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
+  if(ptrs.size===0){if(!moved&&downAt)tapCell(...cellAt(...p));downAt=null;hov=null;}};
+ic.addEventListener('pointerup',iup);ic.addEventListener('pointercancel',iup);
+ic.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});ic.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+ic.addEventListener('wheel',e=>{e.preventDefault();cam.z=Math.max(.55,Math.min(1.8,cam.z*(e.deltaY<0?1.1:.9)));},{passive:false});
+function tapCell(i,j){
+  if(moving>=0){const b=S.bat[moving],m=okCell(b.t,site,i,j);if(m!=='ok'){if(m)flash(m);return;}b.i=i;b.j=j;b.s=site;moving=-1;selB=-1;flash('Déplacé ✔');save();render();return;}
+  if(bsel){const m=okCell(bsel,site,i,j);if(m!=='ok'){if(m)flash(m);return;}const B=BAT[bsel],why=peutConstruire(bsel);if(why){flash(why);bsel=null;render();return;}
+    if(S.argent<B.prix)return flash('Pas assez d’argent.');S.argent-=B.prix;S.bat.push({t:bsel,s:site,i,j});recalc();flash(B.ico+' '+B.nom+' : c’est construit !');
+    if(!B.deco||S.argent<B.prix)bsel=null;save();render();return;}
+  const n=S.bat.findIndex(b=>b.s===site&&b.i===i&&b.j===j);selB=n;if(n<0&&terr(i,j)==='eau')flash('Tes parcs : onglet Parcs 🏝️');
+  else if(n<0&&i>=0&&j>=0&&i<G&&j<G&&!zOpen(site,zone(i,j)))flash('Parcelle fermée : achète-la dans Parcelles.');render();}
+function buildSheet(){let h='';
+  if(selB>=0&&S.bat[selB]){const b=S.bat[selB],B=BAT[b.t];
+    return'<div class="hcard"><b>'+B.ico+' '+B.nom+'</b><small>'+B.txt+(B.ch?' Charges : '+B.ch+' € par jour.':'')+'</small><div class="hbtns"><button data-a="bmove">'+(moving>=0?'Touche une case…':'Déplacer')+'</button><button class="hsec" data-a="bdel">Démolir (rend '+eur(B.prix/2)+')</button><button class="hsec" data-a="bclose">✕</button></div></div>';}
+  if(S.sites.length>1)h+='<div class="hbtns hsites">'+S.sites.map(s=>'<button data-a="site2" data-i="'+s+'" class="'+(s===site?'':'hsec')+'">'+SITES[s].c+'</button>').join('')+'</div>';
+  h+='<div class="hbtns hcats">'+CATS.map((c,i)=>'<button data-a="bcat" data-i="'+i+'" class="'+(i===bcat?'':'hsec')+'">'+c+'</button>').join('')+'</div><div class="hbuild">';
+  if(bcat<3)Object.keys(BAT).forEach(t=>{const B=BAT[t];if(B.cat!==bcat)return;const why=peutConstruire(t),off=why||S.argent<B.prix;
+    h+='<button data-a="bsel" data-t="'+t+'" class="hbc'+(bsel===t?' sel':'')+(off?' off':'')+'"><span>'+B.ico+'</span><b>'+B.nom+'</b><i>'+(why&&B.max&&nb(t)>=B.max?'construit':eur(B.prix))+'</i></button>';});
+  else{const k=S.sites.indexOf(site);for(let z=1;z<4;z++){const op=zOpen(site,z),pr=zprix(z,k);h+='<button data-a="zone" data-i="'+z+'" class="hbc'+(op||S.argent<pr?' off':'')+'"><span>'+(op?'✅':'🔒')+'</span><b>Parcelle '+['','du sud','de l’est','du fond'][z]+'</b><i>'+(op?'achetée':eur(pr))+'</i></button>';}}
+  h+='</div>';
+  if(bsel){const B=BAT[bsel];h+='<p class="hnote">'+B.ico+' '+B.txt+' '+(B.ch?'Charges : '+B.ch+' € par jour. ':'')+'Touche une case verte pour poser.</p>';}
+  else h+='<p class="hnote">🌸 Attrait du port : '+attrait()+' (+'+Math.min(100,attrait())+' % de ventes dans tes commerces) · 👥 '+nStaff()+' / '+staffCap()+' employés logés</p>';
+  return h;}
+function vendCommerces(d){if(!S.cv||S.cv.length!==S.bat.length)S.cv=S.bat.map(()=>0);let gain=0;const sm=saison()===0?1.6:1,cal=has('calib')?2:0;
+  S.bat.forEach((b,n)=>{const B=BAT[b.t];if(!B.dem)return;const cap=B.dem*sm*attMul();if(S.cv[n]>=cap)return;
+    const want=Math.min(cap-S.cv[n],cap*d/DAY*2);let dz=Math.min(Math.floor(S.pret/12),Math.ceil(want));if(dz>0){S.pret-=dz*12;S.cv[n]+=dz;gain+=dz*(B.px+cal);}});
+  if(gain)addRev(gain);}
 // ---------- temps ----------
 function addRev(g){S.argent+=g;S.jr.rev+=g;}
 function newDay(){const c=totCh();let pay=c;S.conge=0;
   if(S.argent<c){const sal=STAFF.reduce((a,s)=>a+S.staff[s.id]*s.sal,0);pay=Math.max(0,Math.min(S.argent,c-sal));S.conge=sal>0?1:0;}
-  S.argent-=pay;S.jr.chg+=pay;S.hier={rev:S.jr.rev,chg:S.jr.chg};S.jr={rev:0,chg:0};S.vendu=[0,0,0];
+  S.argent-=pay;S.jr.chg+=pay;S.hier={rev:S.jr.rev,chg:S.jr.chg};S.jr={rev:0,chg:0};S.vendu=[0,0,0];S.cv=S.bat.map(()=>0);
   if(S.conge)fx.push({m:'Pas assez d’argent : tes employés prennent leur journée',t:3});else if(pay)fx.push({m:'Charges du jour : −'+pay+' €',t:2.5});}
 function ouvriers(){const cap=S.conge?0:S.staff.ouvrier*24;if(!cap)return;let budget=cap;
   // collecteurs
@@ -2003,16 +2129,17 @@ function adv(dt){
     // cabane en continu
     let rate=S.niv?cleanRate():0;
     if(rate){S.acc+=rate*d;const k=Math.min(S.stock,Math.floor(S.acc));S.acc-=Math.floor(S.acc);if(k>0){S.stock-=k;S.propres+=k;}if(!S.stock)S.acc=0;}
-    if(S.niv>=2&&(S.niv>=5||(S.staff.cab&&!S.conge)))toDess();
+    if(has('bac')&&(has('tapis')||(S.staff.cab&&!S.conge)))toDess();
+    vendCommerces(d);
     for(const b of S.dessal)b.t+=d;
     while(S.dessal.length&&S.dessal[0].t>=40&&S.pret<capPret()){const b=S.dessal[0],k=Math.min(b.n,capPret()-S.pret);S.pret+=k;b.n-=k;if(!b.n)S.dessal.shift();}
     for(const c of S.coll)c.p=Math.min(1,c.p+d/(.5*DAY));
     for(const l of S.lots){const r=S.G>l.flip?.5:1;l.p=Math.min(1,l.p+d*r/(1.5*DAY));}
     ouvriers();
     if(S.staff.vendeur&&!S.conge)vendre(-1,true);}}
-function toDess(){if(S.niv<2)return 0;const k=Math.min(S.propres,capDess()-nDess());if(k>0){S.propres-=k;S.dessal.push({n:k,t:0});}return k;}
+function toDess(){if(!has('bac'))return 0;const k=Math.min(S.propres,capDess()-nDess());if(k>0){S.propres-=k;S.dessal.push({n:k,t:0});}return k;}
 function flash(m){fx.push({m,t:2.2});}
-const prixM=m=>m.prix[saison()]+(S.niv>=6?(m.gros?1:2):0);
+const prixM=m=>m.prix[saison()]+(has('calib')?(m.gros?1:2):0);
 const marcheOK=m=>(!m.bateau||S.own.bateau)&&m.jours.includes(jour());
 function vendre(i,auto){
   // auto : le vendeur vend au marché ouvert qui paie le mieux, puis au grossiste
@@ -2026,7 +2153,14 @@ function vendre(i,auto){
   return dzT;}
 const PN=30,GARDE=2000;
 function venteNaissain(n){n=Math.floor(Math.min(n,S.naissain)/100)*100;if(n<=0)return 0;const g=Math.round(n*PN/1000);S.naissain-=n;addRev(g);return g;}
-function act(a,i){
+function act(a,i,t){
+  if(a==='bsel'){if(bsel===t){bsel=null;}else{const w=peutConstruire(t);if(w){flash(w);}else{bsel=t;selB=-1;moving=-1;if(S.argent<BAT[t].prix)flash('Il te faut '+eur(BAT[t].prix)+'.');}}}
+  if(a==='bcat'){bcat=i;bsel=null;}
+  if(a==='zone'){const k=S.sites.indexOf(site),pr=zprix(i,k);if(zOpen(site,i))return;if(S.argent<pr)return flash('Pas assez d’argent.');S.argent-=pr;S.zones[site][i]=1;flash('🔓 Parcelle achetée : la carte s’agrandit !');}
+  if(a==='site2'){site=i;cam={x:0,y:0,z:1,init:null};selB=-1;moving=-1;}
+  if(a==='bmove'){moving=selB;flash('Touche une case libre');}
+  if(a==='bclose'){selB=-1;moving=-1;}
+  if(a==='bdel'){const b=S.bat[selB];if(b){S.argent+=Math.floor(BAT[b.t].prix/2);S.bat.splice(selB,1);S.cv.splice(selB,1);recalc();flash(BAT[b.t].nom+' démoli');}selB=-1;moving=-1;}
   if(a==='naiss'){const n=i===1?S.naissain:1000;const g=venteNaissain(n);flash(g?'Naissain exporté : +'+g+' €':'Il faut au moins 100 bébés huîtres.');}
   if(a==='poser'){if(saison()%3)return flash('Les bébés huîtres arrivent au printemps et en été.');if(!S.collStock)return;S.coll.push({n:S.collStock,p:0});flash(S.collStock+' lot'+(S.collStock>1?'s':'')+' de collecteurs posés 🌊');S.collStock=0;}
   if(a==='detacher'){const c=S.coll[i];if(!c||c.p<1)return;S.coll.splice(i,1);S.naissain+=400*c.n;S.collStock+=c.n;flash('+'+400*c.n+' bébés huîtres !');}
@@ -2038,17 +2172,18 @@ function act(a,i){
   if(a==='dess'){const k=toDess();flash(k?k+' huîtres au dessalage 💧':'Le bac de dessalage est plein.');}
   if(a==='vendre'){const m=MARCHES[i];if(m.bateau&&!S.own.bateau)return flash('Il faut la pinasse pour aller à Arcachon.');if(!m.jours.includes(jour()))return flash('Fermé aujourd’hui.');
     if(!vendre(i))flash(S.vendu[i]>=m.dem[saison()]?'Ce marché n’achète plus rien aujourd’hui.':'Il faut au moins 12 huîtres d’une même sorte.');}
-  if(a==='acheter'||a==='acheter10'){const it=SHOP[i];if(!dispo(it))return;let q=a==='acheter10'?it.lot[1]:1;if(it.id==='table')q=Math.min(q,maxTables()-S.tables);const cost=it.prix*q;
+  if(a==='acheter'||a==='acheter10'){const it=SHOP[i];if(!dispo(it))return;if(it.id==='bateau'&&!has('ponton'))return flash('Construis d’abord un ponton sur la plage (onglet Port) ⚓');let q=a==='acheter10'?it.lot[1]:1;if(it.id==='table')q=Math.min(q,maxTables()-S.tables);const cost=it.prix*q;
     if(S.argent<cost)return flash('Pas assez d’argent.');S.argent-=cost;
     if(it.id==='coll')S.collStock+=q;else if(it.id==='poche')S.pochesLibres+=q;else if(it.id==='table')S.tables+=q;else if(it.id==='naiss')S.naissain+=1000*q;else S.own[it.id]=1;flash(it.ico+' '+it.nom+(q>1?' ×'+q:'')+' : acheté !');}
   if(a==='site'){const s=SITES[i];if(S.sites.includes(i))return;if(S.argent<s.prix)return flash('Pas assez d’argent.');S.argent-=s.prix;S.sites.push(i);flash('🗺️ '+s.nom+' : nouveau parc ! +10 tables possibles');if(S.sites.length===SITES.length)flash('🏆 Tu as colonisé tout le Bassin !');}
   if(a==='ligne'){if(S.niv<6)return;const pr=4000*(S.lignes+1);if(S.argent<pr)return flash('Pas assez d’argent.');S.argent-=pr;S.lignes++;flash('🏭 Ligne de production n°'+(S.lignes+1)+' installée');}
-  if(a==='embauche'){const s=STAFF[i];if(s.max&&S.staff[s.id]>=s.max)return;if(S.argent<s.prix)return flash('Pas assez d’argent.');S.argent-=s.prix;S.staff[s.id]++;flash(s.ico+' '+s.nom+' embauché !');}
+  if(a==='embauche'){const s=STAFF[i];if(s.max&&S.staff[s.id]>=s.max)return;if(nStaff()>=staffCap())return flash('Plus de place pour loger : construis une maison des ouvriers (onglet Port) 🏠');if(S.argent<s.prix)return flash('Pas assez d’argent.');S.argent-=s.prix;S.staff[s.id]++;flash(s.ico+' '+s.nom+' embauché !');}
   if(a==='licencie'){const s=STAFF[i];if(S.staff[s.id]>0){S.staff[s.id]--;flash(s.nom+' : contrat terminé.');}}
   if(a==='outil'){const o=OUTILS[S.niv];if(!o)return;if(S.argent<o.prix)return flash('Pas assez d’argent.');S.argent-=o.prix;S.niv++;flash(o.ico+' '+o.nom+' : installé ! Cabane niveau '+S.niv);}
-  if(a==='tab'){tab=['parc','cabane','marche','gestion'][i];drawer=false;}
+  if(a==='tab'){tab=['port','parc','cabane','marche','gestion'][i];drawer=false;selB=-1;moving=-1;bsel=null;}
   if(a==='drawer'){drawer=!drawer;}
-  if(a==='reset'){if(resetArm>Date.now()){S=fresh();S.dayN=day();regen();S.tideN=Math.floor(S.G/TIDE);slots=[];resetArm=0;flash('Nouvelle partie');}else{resetArm=Date.now()+3000;}}
+  if(a==='goport'){tab='port';bcat=0;const n=['cabane','bac','stock','laveuse','tapis','calib'][S.niv];bsel=n&&!peutConstruire(n)?n:null;}
+  if(a==='reset'){if(resetArm>Date.now()){site=0;S=fresh();S.dayN=day();regen();S.tideN=Math.floor(S.G/TIDE);slots=[];resetArm=0;flash('Nouvelle partie');}else{resetArm=Date.now()+3000;}}
   save();render();}
 const dispo=it=>(!it.multi?!S.own[it.id]:it.id==='table'?S.tables<maxTables():true);
 function conseil(){
@@ -2059,7 +2194,7 @@ function conseil(){
   if(S.naissain>=100&&used()<places()&&!S.staff.ouvrier)return'Mets tes bébés huîtres en poche (▲ Élevage).';
   if(S.naissain>=5000&&!S.staff.vendeur)return'Tu as beaucoup de bébés huîtres : exporte-les (onglet Marché) 🐣';
   if(S.lots.some(l=>S.G>l.flip)&&!S.staff.ouvrier)return'Des poches ont besoin d’être retournées 🔄';
-  if(!S.niv&&S.argent>=300)return'Achète ta cabane au bord du port (onglet Cabane) 🛖';
+  if(!S.niv&&S.argent>=300)return'Construis ta cabane sur le port (onglet Port) 🛖';
   if(S.pret>=capPret()&&!S.staff.vendeur)return'Ton stockage est plein : va vendre au marché !';
   if(S.niv&&S.niv<4&&S.stock>=6&&!S.staff.cab)return'Nettoie tes huîtres dans la cabane, ou embauche un employé de cabane ✨';
   if(!S.staff.ouvrier&&S.lots.length>=3)return'Embauche un ouvrier : il s’occupe des poches à ta place (onglet Gestion) 👷';
@@ -2067,8 +2202,10 @@ function conseil(){
   if(!S.staff.saison&&S.argent>=60)return'Embauche un saisonnier : il ramasse les huîtres sauvages à ta place (Gestion) 🧑‍🌾';
   if(!S.staff.vendeur&&S.argent>=150)return'Embauche un vendeur : il vend tout seul tous les jours (Gestion) 🧑‍💼';
   if(S.tables>=maxTables()&&S.sites.length<SITES.length)return'Ton parc est plein : achète un nouveau parc sur le Bassin (Gestion, 🗺️)';
-  if(!S.own.bateau)return'Prochain grand achat : la pinasse (400 €) 🚤';
-  if(S.niv<OUTILS.length)return'Prochain outil pour la cabane : '+OUTILS[S.niv].nom+' ('+OUTILS[S.niv].prix+' €)';
+  if(!S.own.bateau)return has('ponton')?'Prochain grand achat : la pinasse (400 €, onglet Gestion) 🚤':'Construis un ponton sur la plage, puis achète la pinasse ⚓';
+  if(S.niv<6){const n=['cabane','bac','stock','laveuse','tapis','calib'][S.niv];return'Prochain bâtiment à construire sur le port : '+BAT[n].nom+' ('+eur(BAT[n].prix)+')';}
+  if(!has('degust'))return'Construis un stand de dégustation : il vend tes huîtres bien plus cher 🍽️';
+  if(attrait()<20)return'Décore ton port (pins, hortensias…) : l’attrait fait vendre tes commerces 🌸';
   return S.sites.length<SITES.length?'Prochain parc à conquérir : '+SITES[S.sites.length].nom+' 🗺️':'🏆 Le Bassin est à toi !';}
 function carte(){let s='<h3>🗺️ Le Bassin · '+S.sites.length+' / '+SITES.length+' parcs</h3><div class="hcard"><svg viewBox="0 0 100 100" class="hmap"><path d="M20 6 C40 2 70 4 86 12 C98 24 98 58 94 76 C88 92 66 96 46 92 C34 90 30 80 26 70 C22 58 16 40 14 26 Z" fill="#4fa7c9"/><path d="M14 26 C16 40 22 58 26 70 C30 80 32 88 30 98 L22 98 C20 82 14 62 8 40 C4 26 6 12 20 6 Z" fill="#e2cf9f"/><ellipse cx="58" cy="50" rx="9" ry="5" fill="#9cc58a"/>';
   SITES.forEach((t,i)=>{const own=S.sites.includes(i);s+='<circle cx="'+t.x+'" cy="'+t.y+'" r="'+(own?4.2:3.2)+'" fill="'+(own?'#E24B4A':'#fff')+'" stroke="#0d2f44" stroke-width="1"/><text x="'+t.x+'" y="'+(t.y+(t.y>80?-6:9))+'" font-size="5" text-anchor="middle" fill="#0d2f44" font-weight="700">'+t.c+'</text>';});
@@ -2084,9 +2221,10 @@ function renderHud(){const lo=basse(),t=tideLeft();
     '<div id="hcons">💡 '+conseil()+'</div>';
   fxEl.textContent=fx.length?fx[fx.length-1].m:'';fxEl.hidden=!fx.length;}
 function render(){
-  if(!run)return;renderHud();if(dragging||scrub)return;
-  let h='';const lo=basse();sec.dataset.tab=tab;sec.classList.toggle('open',tab!=='parc'||drawer);
-  if(tab==='parc'){
+  if(!run)return;renderHud();if(dragging||scrub||sheetDown)return;
+  let h='';const lo=basse();sec.dataset.tab=tab;sec.classList.toggle('open',tab!=='parc'&&tab!=='port'||drawer);
+  if(tab==='port'){h=buildSheet();if(!iraf)iraf=requestAnimationFrame(drawIso);}
+  else if(tab==='parc'){
     const due=S.lots.some(l=>S.G>l.flip&&l.p<1),ready=S.lots.some(l=>l.p>=1);
     h+='<button class="hhandle" data-a="drawer">'+(drawer?'▼ Fermer':'▲ Élevage · '+used()+' / '+places()+' poches'+(S.coll.length?' · 🧱':'')+(due?' · 🔄':'')+(ready?' · prêtes !':''))+'</button>';
     if(drawer){
@@ -2100,14 +2238,14 @@ function render(){
       S.lots.forEach((l,i)=>{const du=S.G>l.flip;h+='<div class="hrow"><span>🧺 '+l.n+' poche'+(l.n>1?'s':'')+' · '+stade(l.p)+(l.p<1?' · '+Math.round(l.p*100)+' %':'')+bar(l.p)+(du&&l.p<1?'<small class="hwarn">À retourner</small>':'')+'</span>'+
         (l.p>=1?'<button data-a="recolte" data-i="'+i+'"'+(!lo&&!S.own.bateau?' class="off"':'')+'>Récolter</button>':'<button data-a="flip" data-i="'+i+'"'+(du?'':' class="off"')+'>🔄</button>')+'</div>';});}
   }else if(tab==='cabane'){
-    if(!S.niv){const o=OUTILS[0];h+='<h3>🛖 Ta cabane</h3><div class="hcard"><b>'+o.ico+' '+o.nom+'</b><small>'+o.txt+'</small><small>Sans cabane, tes huîtres se vendent sales : 5 € la douzaine. Charges : 15 € par jour et par niveau.</small><button data-a="outil"'+(S.argent<o.prix?' class="off"':'')+'>'+eur(o.prix)+'</button></div>';}
+    if(!S.niv){h+='<h3>🛖 Ta cabane</h3><div class="hcard"><b>🛖 Pas encore de cabane</b><small>Construis-la sur le port pour nettoyer tes huîtres : elles se vendront plus cher. Sans cabane, elles se vendent sales : 5 € la douzaine.</small><button data-a="goport">Aller au port</button></div>';}
     else{const rate=cleanRate();
       h+='<h3>🛖 Nettoyage'+(rate?' · '+Math.round(rate*DAY).toLocaleString('fr-FR')+' par jour en automatique':'')+'</h3><div id="hcleanbox"></div><small class="hnote">Frotte avec le doigt pour enlever la vase et les coquillages. À nettoyer : '+S.stock+'</small>';
       h+='<div class="hrow"><span>✨ Huîtres propres : '+S.propres+(S.niv<2?'<br><small>Elles se vendent 2 € de moins que les dessalées.</small>':'')+'</span>'+(S.niv>=2&&S.niv<5&&!S.staff.cab?'<button data-a="dess"'+(!S.propres||nDess()>=capDess()?' class="off"':'')+'>Au dessalage</button>':'')+'</div>';
       if(S.niv>=2){const b=S.dessal[0];h+='<div class="hrow"><span>💧 Dessalage : '+nDess()+' / '+capDess()+(b?bar(Math.min(1,b.t/40),'#4fa7c9')+'<small>'+(b.t>=40?'Stockage plein : va vendre !':'Prêtes dans '+Math.ceil(40-b.t)+' s')+'</small>':'')+'</span></div>';}
       h+='<div class="hrow"><span>'+(S.niv>=3?'🧊 Stockage':'🪣 Seau')+' : '+S.pret+' / '+capPret()+' prêtes à vendre'+bar(S.pret/capPret())+'</span></div>';
-      const o=OUTILS[S.niv];if(o)h+='<div class="hcard hnext"><b>🔧 Prochain outil : '+o.ico+' '+o.nom+'</b><small>'+o.txt+'</small><small>Cabane niveau '+S.niv+' → '+(S.niv+1)+' · charges +15 € par jour</small><button data-a="outil"'+(S.argent<o.prix?' class="off"':'')+'>'+eur(o.prix)+'</button></div>';
-      else{const pr=4000*(S.lignes+1);h+='<div class="hcard hnext"><b>🏭 Ligne de production'+(S.lignes?' · '+(S.lignes+1)+' lignes':'')+'</b><small>Une chaîne de plus : +3 800 huîtres nettoyées par jour, +500 places au dessalage, +2 000 au stockage. Charges : 40 € par jour.</small><button data-a="ligne"'+(S.argent<pr?' class="off"':'')+'>'+eur(pr)+'</button></div>';}}
+      if(S.niv<6){const n=['cabane','bac','stock','laveuse','tapis','calib'][S.niv],B=BAT[n];h+='<div class="hcard hnext"><b>🔧 Prochain bâtiment : '+B.ico+' '+B.nom+'</b><small>'+B.txt+'</small><button data-a="goport">Construire sur le port · '+eur(B.prix)+'</button></div>';}
+      else h+='<p class="hnote">Ta chaîne est complète 🎉 Ajoute des laveuses, des bacs et du stockage sur le port pour produire plus.</p>';}
   }else if(tab==='marche'){
     h+='<h3>Vendre</h3><p class="hnote">Dessalées : '+S.pret+' · Propres : '+S.propres+' · Sales : '+S.stock+(S.staff.vendeur?'<br>🧑‍💼 Ton vendeur vend tout seul.':'')+'</p>';
     h+='<div class="hcard"><b>🐣 Export de naissain</b><span class="hprix">'+PN+' € les 1 000 bébés huîtres</span><small>Les ostréiculteurs de Bretagne et de Normandie achètent le naissain du Bassin, tous les jours.'+(S.staff.vendeur?' Ton vendeur exporte tout seul ce qui dépasse '+GARDE.toLocaleString('fr-FR')+'.':'')+'</small><small>Tu en as '+S.naissain.toLocaleString('fr-FR')+'.</small><div class="hbtns"><button data-a="naiss" data-i="0"'+(S.naissain<1000?' class="off"':'')+'>Vendre 1 000</button><button data-a="naiss" data-i="1"'+(S.naissain<100?' class="off"':'')+'>Tout vendre</button></div></div>';
@@ -2126,17 +2264,19 @@ function render(){
       (it.id==='coll'&&S.collStock?'<small>En réserve : '+S.collStock+'</small>':it.id==='poche'?'<small>Poches vides : '+S.pochesLibres+'</small>':it.id==='table'?'<small>Tables : '+S.tables+' / '+maxTables()+'</small>':it.id==='conc'?'<small>Concessions : '+S.conc+' / 3</small>':'')+
       '<div class="hbtns"><button data-a="acheter" data-i="'+i+'"'+(S.argent<it.prix?' class="off"':'')+'>'+eur(it.prix)+'</button>'+(q2>1?'<button data-a="acheter10" data-i="'+i+'"'+(S.argent<it.prix*q2?' class="off"':'')+'>×'+q2+' · '+eur(it.prix*q2)+'</button>':'')+'</div></div>';});
     h+='<button id="hreset" data-a="reset">'+(resetArm>Date.now()?'Sûr ? Touche encore pour effacer':'Recommencer une partie')+'</button>';}
-  const sc=sheet.scrollTop;sheet.innerHTML=h;sheet.scrollTop=sc;
+  if(h===lastSheet&&tab==='port'){}else{lastSheet=h;const sc=sheet.scrollTop,hb=sheet.querySelector('.hbuild'),sl=hb?hb.scrollLeft:0;sheet.innerHTML=h;sheet.scrollTop=sc;const hb2=sheet.querySelector('.hbuild');if(hb2)hb2.scrollLeft=sl;}
   const cb=sheet.querySelector('#hcleanbox');if(cb){cb.appendChild(cc);if(!craf)craf=requestAnimationFrame(drawClean);}
-  tabsEl.innerHTML=[['🏝️','Parcs'],['🛖','Cabane'],['🏪','Marché'],['📊','Gestion']].map((n,i)=>'<button data-a="tab" data-i="'+i+'" class="'+(['parc','cabane','marche','gestion'][i]===tab?'sel':'')+'"><span>'+n[0]+'</span>'+n[1]+'</button>').join('');}
+  tabsEl.innerHTML=[['🗺️','Port'],['🏝️','Parcs'],['🛖','Cabane'],['🏪','Marché'],['📊','Gestion']].map((n,i)=>'<button data-a="tab" data-i="'+i+'" class="'+(['port','parc','cabane','marche','gestion'][i]===tab?'sel':'')+'"><span>'+n[0]+'</span>'+n[1]+'</button>').join('');}
 function tick(){if(!run)return;const now=Date.now(),dt=Math.min(1200,(now-S.lastReal)/1000);S.lastReal=now;adv(dt);
   for(const f of fx)f.t-=.5;fx=fx.filter(f=>f.t>0);
   if(now-lastSave>5000){save();lastSave=now;}render();}
-sec.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();act(b.dataset.a,+b.dataset.i||0);});
-return{debug:{adv,act,get S(){return S;},set S(v){S=v;},render,drawParc,drawClean,scrubAt,get slots(){return slots;},charges},
-  open(){load();run=true;sec.prepend(cv);const dt=Math.min(1200,(Date.now()-S.lastReal)/1000);S.lastReal=Date.now();if(S.tideN<0){S.tideN=Math.floor(S.G/TIDE);regen();}adv(dt);tab='parc';drawer=false;slots=[];render();
+sec.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.closest('.hbuild')){b._t=Date.now();b._x=e.clientX;return;}e.preventDefault();act(b.dataset.a,+b.dataset.i||0,b.dataset.t);});
+let sheetDown=false,lastSheet='';sheet.addEventListener('pointerdown',()=>{sheetDown=true;});['pointerup','pointercancel'].forEach(ev=>sheet.addEventListener(ev,()=>setTimeout(()=>{sheetDown=false;},60)));
+sec.addEventListener('click',e=>{const b=e.target.closest('.hbuild [data-a]');if(!b)return;act(b.dataset.a,+b.dataset.i||0,b.dataset.t);});
+return{debug:{tapCell,drawIso,get cam(){return cam;},adv,act,get S(){return S;},set S(v){S=v;},render,drawParc,drawClean,scrubAt,get slots(){return slots;},charges},
+  open(){load();run=true;sec.prepend(cv);cv.after(ic);const dt=Math.min(1200,(Date.now()-S.lastReal)/1000);S.lastReal=Date.now();if(S.tideN<0){S.tideN=Math.floor(S.G/TIDE);regen();}adv(dt);tab='port';drawer=false;slots=[];site=0;bsel=null;selB=-1;moving=-1;render();
     cancelAnimationFrame(raf);raf=requestAnimationFrame(drawParc);clearInterval(timer);timer=setInterval(tick,500);},
-  back(){if(run)save();run=false;clearInterval(timer);cancelAnimationFrame(raf);cancelAnimationFrame(craf);raf=craf=0;return true;}};
+  back(){if(run)save();run=false;clearInterval(timer);cancelAnimationFrame(raf);cancelAnimationFrame(craf);cancelAnimationFrame(iraf);raf=craf=iraf=0;return true;}};
 })();
 //FIN-HUITRES
 //REGLAGE
